@@ -744,6 +744,7 @@ let persistTimer = null;
 // localStorage mirror is cheap and stays synchronous, which is what the
 // pre-paint script in index.html reads.
 function persist() {
+  if (store.isReadOnly()) return Promise.resolve();
   writeLocal();
   if (persistTimer) clearTimeout(persistTimer);
   persistTimer = setTimeout(async () => {
@@ -890,11 +891,11 @@ export function snapshot() {
 }
 
 /** Adopt a theme row that arrived in a device backup. */
-export async function adoptFromBackup(row, year) {
+export async function adoptFromBackup(row, year, { persist = true } = {}) {
   if (!adopt(row)) return false;
   applyTokens();
   applyContent(year);
   notify();
-  writeLocal();
+  if (persist) writeLocal();
   return true;
 }

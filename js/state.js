@@ -3,7 +3,7 @@
 // 'change' event.
 
 import * as store from './store.js';
-import { PRESET_CHALLENGES, DEFAULT_SETTINGS } from './config.js?v=121';
+import { PRESET_CHALLENGES, DEFAULT_SETTINGS } from './config.js';
 import { earnedBookmarks, bookmarkCatalog } from './rules.js?v=152';
 import { quarters, inPeriod, yearPeriod } from './periods.js';
 
@@ -70,6 +70,54 @@ export async function load() {
 
   await syncUnlocks();
   emitChange();
+}
+
+/**
+ * Fill state from the published site content instead of from this device.
+ *
+ * The public site has no database to read: the journal arrives as one JSON
+ * file and lives only in memory for as long as the tab is open. Going through
+ * the same shapes `load()` produces means every view, every tally and every
+ * derived figure behaves identically -- the only difference is where the rows
+ * came from.
+ */
+export async function adoptPublishedData(payload) {
+  const data = payload || {};
+  state.books = (data.books || []).filter((b) => b && b.id && !b.deleted);
+  state.settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}), id: 'settings' };
+  state.settings.quarterGoals = {
+    ...DEFAULT_SETTINGS.quarterGoals,
+    ...((data.settings && data.settings.quarterGoals) || {}),
+  };
+  state.challengeRecords = (data.challenges || []).filter((c) => c && c.id);
+  state.unlocks = (data.unlocks || []).filter((u) => u && u.id);
+  state.images = new Map((data.images || []).filter((i) => i && i.id).map((i) => [i.id, i]));
+  state.words = (data.words || []).filter((w) => w && w.id && !w.deleted);
+  // A visitor has no storage to fail, so any banner left over from a probe
+  // would only be noise on a page they cannot change anyway.
+  state.storageError = null;
+  state.ready = true;
+
+  // Bookmarks are earned, not stored: a backup can legitimately carry an
+  // empty unlocks list because the records are recomputed from the books on
+  // every boot. Running the same derivation here is what keeps the published
+  // archive identical to the one on the device that published it -- skip it
+  // and a visitor sees an empty collection. The writes it attempts are
+  // refused by the read-only store, so this stays in memory.
+  await syncUnlocks();
+  emitChange();
+}
+
+/** True when this browser holds no journal of its own yet. */
+export async function isDatabaseEmpty() {
+  const [books, assets, layouts, words, notes] = await Promise.all([
+    store.getAll('books'),
+    store.getAll('assets'),
+    store.getAll('layouts'),
+    store.getAll('words'),
+    store.getAll('notebook'),
+  ]);
+  return !books.length && !assets.length && !layouts.length && !words.length && !notes.length;
 }
 
 /* ---------------------------------------------------------------- books ---- */

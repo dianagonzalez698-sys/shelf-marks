@@ -441,11 +441,29 @@ export function wireEditing(setPage, stop, refreshLayer = () => {}, start = () =
   startEditing = start;
 }
 
+// On the published site the editing screens are not merely hidden, they are
+// unreachable: a typed or bookmarked address lands back on the journal. Set
+// by app.js, which is the only place that knows which mode this browser is
+// in -- keeping that knowledge out of the router avoids an import cycle.
+let routeGuard = () => null;
+export function setRouteGuard(fn) {
+  routeGuard = typeof fn === 'function' ? fn : () => null;
+}
+
 export function render() {
   if (rendering) return;
   rendering = true;
   try {
     const { path, query } = parseHash();
+
+    // A blocked address is redirected rather than rendered, so no editing
+    // screen is ever assembled in a browser that may not edit.
+    const redirect = routeGuard(path, query);
+    if (redirect) {
+      rendering = false;
+      navigate(redirect, { replace: true });
+      return;
+    }
     const match = routes.map((r) => {
       const m = r.rx.exec(path);
       if (!m) return null;
@@ -505,7 +523,8 @@ export function render() {
     if (typeof view.onMount === 'function') view.onMount(app);
     refreshEditLayer();
     if (path === previousPath) window.scrollTo(0, previousScrollY);
-    if (query.design === '1' && path !== previousPath && view.editPage) startEditing();
+    if (query.design === '1' && path !== previousPath && view.editPage
+      && !document.body.classList.contains('is-public')) startEditing();
   } finally {
     rendering = false;
   }

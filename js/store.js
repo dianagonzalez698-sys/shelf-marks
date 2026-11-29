@@ -19,6 +19,15 @@ let dbPromise = null;
 let lastError = null;
 const errorListeners = new Set();
 
+// The published site is read-only. Rather than audit every caller, writes are
+// refused here: a visitor's stray tap resolves successfully and changes
+// nothing, so the page they are reading can never drift from what was
+// published. Reads are untouched -- nothing calls them in public mode anyway.
+let readOnly = false;
+
+export function setReadOnly(value) { readOnly = !!value; }
+export function isReadOnly() { return readOnly; }
+
 export function onStorageError(fn) {
   errorListeners.add(fn);
   if (lastError) fn(lastError);
@@ -48,6 +57,7 @@ function friendly(err) {
 }
 
 export function open() {
+  if (readOnly) return Promise.reject(new Error('Public mode does not open the private database'));
   if (dbPromise) return dbPromise;
 
   dbPromise = new Promise((resolve, reject) => {
@@ -137,21 +147,25 @@ export async function get(storeName, id) {
 }
 
 export async function put(storeName, value) {
+  if (readOnly) return value;
   await run(storeName, 'readwrite', (s) => { s.put(value); });
   return value;
 }
 
 export async function putMany(storeName, values) {
+  if (readOnly) return 0;
   if (!values.length) return 0;
   await run(storeName, 'readwrite', (s) => { values.forEach((v) => s.put(v)); });
   return values.length;
 }
 
 export async function remove(storeName, id) {
+  if (readOnly) return;
   await run(storeName, 'readwrite', (s) => { s.delete(id); });
 }
 
 export async function clear(storeName) {
+  if (readOnly) return;
   await run(storeName, 'readwrite', (s) => { s.clear(); });
 }
 

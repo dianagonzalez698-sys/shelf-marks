@@ -113,6 +113,7 @@ export function bookDetailView({ id } = {}) {
       </div>
     </article>`,
     onMount(root) {
+      if (document.body.classList.contains('is-public')) return;
       mountBookDecor(root, book);
       const form = root.querySelector('#book-inline-journal');
       const reading = root.querySelector('#book-journal-reading');

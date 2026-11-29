@@ -5,8 +5,8 @@ import * as assets from './assets.js';
 import * as theme from './theme.js';
 import { FONT_STACKS } from './theme.js';
 import * as layout from './layout.js';
-import { typeList, SECTION_TYPES, roleForKey, applySectionVars, wordSectionEditableText } from './sections.js?v=152';
-import { openSectionEditor } from './view-layout.js?v=149';
+import { typeList, SECTION_TYPES, roleForKey, applySectionVars, wordSectionEditableText } from './sections.js';
+import { openSectionEditor } from './view-layout.js';
 import { esc, rich, richValue, toast, confirmSheet, refresh as refreshPage } from './ui.js';
 
 
@@ -62,12 +62,16 @@ export function settingsTextStylesSnapshot() {
   try { updatedAt = localStorage.getItem(SETTINGS_STYLE_DATE_KEY) || ''; } catch (_) { /* private mode */ }
   return { styles: settingsStyles(), updatedAt };
 }
-export function adoptSettingsTextStyles(payload) {
+export function adoptSettingsTextStyles(payload, { force = false } = {}) {
   const incoming = payload && payload.styles;
   if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) return false;
   try {
     const localDate = localStorage.getItem(SETTINGS_STYLE_DATE_KEY) || '';
-    if (localDate && (!payload.updatedAt || payload.updatedAt <= localDate)) return false;
+    // Newer-wins is right when two of your own devices are syncing, but the
+    // published site is not syncing with the reader -- it is replacing what
+    // they have. Without the override, a device that once carried a later
+    // local edit would keep showing its own typography for good.
+    if (!force && localDate && (!payload.updatedAt || payload.updatedAt <= localDate)) return false;
     localStorage.setItem(SETTINGS_STYLE_KEY, JSON.stringify(incoming));
     localStorage.setItem(SETTINGS_STYLE_DATE_KEY, payload.updatedAt || new Date().toISOString());
     document.querySelectorAll('#app [data-settings-style]').forEach(node => applySettingsStyle(node.dataset.settingsStyle));

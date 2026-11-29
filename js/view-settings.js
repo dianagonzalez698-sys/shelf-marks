@@ -9,6 +9,7 @@ import * as layout from './layout.js';
 import * as assets from './assets.js';
 import * as theme from './theme.js';
 import { attachSettingsDesign } from './canvas.js';
+import { published } from './published.js';
 
 function numberField(id, label, value, { min = 0, max = 9999, hint = '' } = {}) {
   return `<div class="field">
@@ -25,6 +26,15 @@ function untouchedDevice() {
   try {
     return layout.snapshot().length === 0 && assets.list().length === 0;
   } catch (_) { return false; }
+}
+
+// When the public copy of the journal was last refreshed. Read from the
+// published file the site actually serves, not from anything on this device,
+// so it answers "what are visitors seeing" rather than "what have I exported".
+function publishedStamp() {
+  const site = published();
+  if (!site || !site.publishedAt) return 'not published yet';
+  return formatDateTime(site.publishedAt);
 }
 
 export function settingsView() {
@@ -82,6 +92,17 @@ export function settingsView() {
               <dt>Bookmark photos</dt><dd>${state.images.size}</dd><dt>Storage used</dt><dd id="storage-used">checking…</dd></dl>
             <button class="btn btn-block" type="button" id="recheck">Re-check bookmark unlocks</button>
             <p class="hint">This removes collected bookmarks that your current finished books no longer justify. Photos stay saved.</p>
+          </details>
+        </section>
+        <section class="settings-card settings-publish-card">
+          <div class="settings-card-head"><span>04 / THE PUBLIC SITE</span><h2>Publish to the web</h2></div>
+          <p>Visitors to <strong>dianaslitpicks.com</strong> read a published copy of this journal. Editing here changes only your private Studio until you publish. Notes and Notebook entries are never included in the public export.</p>
+          <div class="settings-backup-actions"><button class="btn btn-primary" type="button" id="do-publish">Publish my changes</button></div>
+          <p class="hint" id="published-state">Published: ${esc(publishedStamp())}</p>
+          <details class="settings-disclosure"><summary>How publishing works <span>+</span></summary>
+            <p class="hint">Pressing the button saves a publish file to your Downloads. One command then compresses the pictures, writes the public copy and pushes it live:</p>
+            <p class="hint"><code>cd ~/shelf-marks &amp;&amp; ./tools/publish.sh</code></p>
+            <p class="hint">Publishing copies only public content and referenced artwork; personal notes and the Notebook stay in this Studio. Nothing a visitor does can change the published site.</p>
           </details>
         </section>
         <p class="settings-footnote">Shelf Marks is a private, browser-stored reading journal. Book details come from <a href="https://openlibrary.org" rel="noopener">Open Library</a>. Clearing browser website data can erase locally saved entries unless you have exported a backup.</p>
@@ -174,6 +195,30 @@ export function settingsView() {
           `);
         } catch (_) {
           toast('Export failed — could not read local storage.', 'bad');
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      /* publish */
+      root.querySelector('#do-publish').onclick = async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        try {
+          const res = await exportBackup();
+          openSheet(`
+            <h2>Ready to publish</h2>
+            <p class="small muted">Saved <code>${esc(res.filename)}</code> to your Downloads
+            (${(res.bytes / 1024 / 1024).toFixed(1)} MB). It holds ${res.counts.books} books,
+            ${res.counts.assets} pictures and your full design.</p>
+            <p class="small muted">Now run this once in Terminal to put it live:</p>
+            <p><code>cd ~/shelf-marks &amp;&amp; ./tools/publish.sh</code></p>
+            <p class="small muted">It picks up the newest publish file on its own, so there is nothing to type in.
+            dianaslitpicks.com updates a minute or two after it finishes.</p>
+            <button class="btn btn-primary btn-block" type="button" data-close>Done</button>
+          `);
+        } catch (_) {
+          toast('Could not build the publish file — storage was unreadable.', 'bad');
         } finally {
           btn.disabled = false;
         }

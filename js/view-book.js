@@ -6,7 +6,7 @@ import {
 } from './state.js';
 import { esc, attr, toast, coverImg, navigate, confirmSheet, bookmarkArt, openSheet } from './ui.js';
 import { searchBooks, debounce, guessFormat } from './openlibrary.js';
-import { AUTHOR_SERIES_HINTS } from './config.js?v=121';
+import { AUTHOR_SERIES_HINTS } from './config.js';
 import { todayISO, isValidISO, formatDate } from './periods.js';
 import { bookmarkCatalog, matchesFilter, describeFilter } from './rules.js?v=152';
 import * as assets from './assets.js';

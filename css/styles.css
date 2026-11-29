@@ -6903,3 +6903,81 @@ body.canvas-editing .lit-collections .lit-cabinet-piece:hover { transform: none;
   #app .lit-shelf-actions .lit-shelf-manage-control > summary { padding: 9px 12px; }
   #app .lit-shelf-tools > .lit-shelf-sort { grid-column: 1; grid-row: auto; justify-self: start; margin: 2px 0 0; }
 }
+
+/* ============================================================ the published site
+
+   What a visitor to dianaslitpicks.com gets. The journal itself is untouched:
+   same sections, same artwork, same typography, same tallies. Only the tools
+   for changing it are taken away.
+
+   Nothing here is a security measure -- the editing routes are sealed in
+   app.js and storage is read-only in store.js, so a button that slipped
+   through would be inert anyway. This is so a reader is never shown a control
+   that is not theirs.
+
+   Affordances are matched by where they lead rather than by what they are
+   called, so a new link into an editing screen is covered the day it is
+   added. */
+
+body.is-public .edit-toggle,
+body.is-public .tab[data-tab="settings"],
+body.is-public .masthead-link[data-tab="settings"],
+body.is-public a[href^="#/add"],
+body.is-public a[href^="#/new"],
+body.is-public a[href^="#/customize"],
+body.is-public a[href^="#/assets"],
+body.is-public a[href^="#/layout"],
+body.is-public a[href^="#/settings"],
+body.is-public a[href*="design=1"],
+body.is-public a[href$="/edit"],
+/* The reading journal's own inline editor, and the pencils beside each
+   finished piece of writing. The writing itself stays, of course. */
+body.is-public #book-journal-toggle,
+body.is-public #book-journal,
+body.is-public [data-edit-journal],
+body.is-public [data-edit-field],
+body.is-public [data-edit-challenge],
+body.is-public [data-add-title],
+/* The "Change image" overlay on a collection card. */
+body.is-public .lit-cabinet-art-edit {
+  display: none !important;
+}
+
+/* The period ticks are a reading of your progress, so a visitor should see
+   them exactly as you do -- checked, unchecked and all. They simply do not
+   respond to being pressed. */
+body.is-public [data-period-check] {
+  pointer-events: none;
+}
+
+/* Visitor controls only; owner Studio retains the existing design. */
+body.is-public a[href^="#/notebook"],
+body.is-public a[href="#book-journal"],
+body.is-public .book-archive-next-step,
+body.is-public .lit-shelf-manage-control,
+body.is-public .lit-shelf-actions,
+body.is-public .lit-curation-tools,
+body.is-public .lit-challenge-manage,
+body.is-public .lit-challenge-add,
+body.is-public #edit-challenge,
+body.is-public #edit-word,
+body.is-public #edit-word-inline,
+body.is-public #new-word,
+body.is-public .bookmark-curator-footer,
+body.is-public #bm-curator-pick,
+body.is-public .book-decor-toolbar,
+body.is-public #appbar-actions {
+  display: none !important;
+}
+body.is-public .book-archive-body { grid-template-columns: 1fr; }
+
+body.is-public #bm-pick,
+body.is-public #bm-remove,
+body.is-public [data-bookmark-assignments],
+body.is-public .challenge-detail-toolbar,
+body.is-public #edit-top,
+body.is-public #book-decor-tools,
+body.is-public #book-decor-toggle { display: none !important; }
+
+/* Owner navigation is hidden even while the site is booting. */
+body:not(.is-studio) [data-owner-only] { display: none !important; }

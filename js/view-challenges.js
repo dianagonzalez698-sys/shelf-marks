@@ -11,13 +11,13 @@ import {
 } from './ui.js';
 import { evaluate, describeFilter, describeWindow, bookmarkLabels, eligibility, matchesFilter } from './rules.js?v=152';
 import { formatDate, quarters, YEAR } from './periods.js';
-import { FILTER_TYPES, WINDOW_TYPES } from './config.js?v=121';
+import { FILTER_TYPES, WINDOW_TYPES } from './config.js';
 import { t } from './theme.js';
-import { renderSections, renderSection } from './sections.js?v=152';
+import { renderSections, renderSection } from './sections.js';
 import { figure, backdrop, media } from './media.js';
 import * as layout from './layout.js';
 import * as assets from './assets.js';
-import { openMediaEditor } from './view-layout.js?v=149';
+import { openMediaEditor } from './view-layout.js';
 import { searchBooks, debounce } from './openlibrary.js';
 import { openBookmark } from './view-bookmarks.js?v=152';
 

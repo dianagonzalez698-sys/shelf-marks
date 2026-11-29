@@ -11,11 +11,11 @@
 
 import { richValue, toast, esc, attr } from './ui.js';
 import * as layout from './layout.js';
-import { openSectionEditor } from './view-layout.js?v=149';
+import { openSectionEditor } from './view-layout.js';
 import { HOME_PAGE_ID } from './view-home.js';
-import { roleForKey, applySectionVars } from './sections.js?v=152';
+import { roleForKey, applySectionVars } from './sections.js';
 import { FONT_STACKS, fontWeights, fontHasItalic } from './theme.js';
-import * as canvas from './canvas.js?v=149';
+import * as canvas from './canvas.js';
 
 let on = false;
 let pageId = HOME_PAGE_ID;
@@ -26,6 +26,7 @@ export function isEditing() { return on; }
 export function setEditPage(id, options = {}) { pageId = id || null; canvas.setPage(pageId, options); }
 
 export function toggleEditing(next) {
+  if (document.body.classList.contains('is-public')) return false;
   on = next === undefined ? !on : !!next;
   document.body.classList.toggle('is-editing', on);
   const btn = document.getElementById('edit-page');

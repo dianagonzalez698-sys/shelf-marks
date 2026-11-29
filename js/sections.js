@@ -262,7 +262,10 @@ function sectionShell(sec, inner, extraClass = '') {
   let curtain = '';
   if (isCurtain) {
     const art = sec.curtainArt || {};
-    const url = assetSrc(art.assetId);
+    const source = assetSrc(art.assetId);
+    const url = source
+      ? new URL(source, document.baseURI).href
+      : null;
     const asset = art.assetId ? getAsset(art.assetId) : null;
     const sl = (asset && asset.frameSlice) || null;
     if (url && sl) {
@@ -1248,7 +1251,7 @@ export const SECTION_TYPES = {
       const type = `<div class="word-type">
         ${sec.showLabel !== false ? `<p class="ed-kicker" data-edit="wordHeading">${rich(heading)}</p>` : ''}
         <p class="word-word" data-edit="wordTitle">${rich(title)}</p>
-        ${sec.showNote !== false ? `<p class="word-note" data-edit="wordDescription">${rich(description)}</p>` : ''}
+        ${sec.showNote !== false && (!document.body.classList.contains('is-public') || description) ? `<p class="word-note" data-edit="wordDescription">${rich(description)}</p>` : ''}
         ${sec.showCount !== false ? `<p class="word-tally" data-edit="wordFooter">${rich(footer)}</p>` : ''}
       </div>`;
 
@@ -1608,6 +1611,7 @@ export function challengeSpread(c, index = 0) {
 export function renderSection(raw, ctx = null) {
   const sec = migrateSection(raw);
   if (!sec || sec.visible === false) return '';
+  if (document.body.classList.contains('is-public') && ['notebookFeature', 'journalEntries'].includes(sec.type)) return '';
   const type = SECTION_TYPES[sec.type];
   if (!type) return '';
   // `needs` names the page a context-bound section belongs to. It gates the
