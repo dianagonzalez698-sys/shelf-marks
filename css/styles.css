@@ -7046,3 +7046,7 @@ body.canvas-editing #app .native-design-target { cursor: text; }
 body.canvas-editing #app .native-section-target { cursor: pointer; }
 body.canvas-editing #app .native-design-target:hover { outline: 1px dashed var(--c-accent); outline-offset: 3px; }
 body.canvas-editing #app .native-design-selected { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+
+/* Keep collection navigation available during Design Mode. */
+body.canvas-editing .collection-open-arrow { cursor:pointer; display:inline-flex; padding:4px 8px; margin:-4px -8px -4px 4px; }
+body.canvas-editing .collection-open-arrow:hover { background:color-mix(in srgb,var(--c-accent) 12%,transparent); border-radius:4px; }

@@ -23,7 +23,7 @@ export function collectionsView() {
     <div class="lit-cabinet-art" data-collection-art="${attr(item.id)}">${cover(item) ? `<img src="${attr(cover(item))}" alt="" loading="lazy">` : `<span class="lit-cabinet-ornament" aria-hidden="true">${item.ornament}</span>`}<span class="lit-cabinet-art-edit" aria-hidden="true">Change image</span></div>
     <div class="lit-cabinet-copy"><span class="lit-cabinet-index">${item.type === 'feature' ? item.number : String(index - FEATURES.length + 1).padStart(2,'0')} &nbsp; / &nbsp; ${esc(item.label)}</span>
       <h2 data-preview-title="${attr(item.id)}">${esc(item.title)}</h2><p data-preview-description="${attr(item.id)}">${esc(item.description)}</p>
-      <small>${item.type === 'feature' ? esc(countFor(item.id,marks)) : `${booksOn(item.id).length} ${booksOn(item.id).length === 1 ? 'book' : 'books'}`} <span aria-hidden="true">↗︎</span></small></div>
+      <small>${item.type === 'feature' ? esc(countFor(item.id,marks)) : `${booksOn(item.id).length} ${booksOn(item.id).length === 1 ? 'book' : 'books'}`} <span class="collection-open-arrow" title="Open collection" aria-label="Open collection">↗︎</span></small></div>
   </a>`;
   const editor = (item) => `<details class="lit-curation-item" data-editor="${attr(item.id)}"><summary>${esc(item.title)} <span>${item.type === 'shelf' ? 'Personal shelf' : 'Collection'}</span></summary>
     <div class="lit-curation-fields">${item.type === 'shelf' ? `<label>Shelf name<input maxlength="45" data-edit-field="name" data-item-id="${attr(item.id)}" value="${attr(item.name)}"></label>` : ''}

@@ -1345,6 +1345,8 @@ function ensureTools() {
   // above. Clicking the cloth selects its actual owner; dragging moves it.
   document.getElementById('app')?.addEventListener('click', (e)=>{
     if(!editing || !simplePage || !activePage || activePage.includes('settings') || e.target.closest('.canvas-item,input,textarea,select,button,[contenteditable],[data-collection-art],form,.lit-curation-tools'))return;
+    // The arrow remains a navigation affordance even while editing the card.
+    if(e.target.closest('.lit-cabinet-copy small > span,.word-cabinet-arrow') || ((e.altKey||e.metaKey||e.ctrlKey)&&e.target.closest('a[href]'))) return;
     const target=nativeTexts().filter(t=>t.el.contains(e.target)).sort((a,b)=>a.el.contains(b.el)?1:b.el.contains(a.el)?-1:0)[0];
     const sec=nativeTargets().filter(t=>t.el.contains(e.target)).sort((a,b)=>a.el.contains(b.el)?1:b.el.contains(a.el)?-1:0)[0];
     if(!target&&!sec)return;
