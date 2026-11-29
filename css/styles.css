@@ -3846,8 +3846,8 @@ html:not([data-theme="dark"]) .lit-hero {
 .lit-cabinet-copy { display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:8px 0 0; }
 .lit-cabinet-index { color:var(--c-accent); font:600 .63rem var(--f-ui); letter-spacing:.15em; }
 .lit-cabinet-copy h2 { font:400 clamp(2.25rem,3.3vw,4.1rem)/1.08 var(--f-display); letter-spacing:-.025em; margin:24px 0 15px; }
-.lit-cabinet-copy p { max-width:35ch; color:var(--c-ink-soft); font:1.2rem/1.5 var(--f-body); margin:0 0 35px; }
-.lit-cabinet-copy small { margin-top:auto; border-bottom:1px solid var(--c-rule-strong); padding:0 0 8px; color:var(--c-accent); font:600 .68rem var(--f-ui); letter-spacing:.05em; }
+.lit-cabinet-copy p { max-width:35ch; color:var(--c-ink-soft); font:1.2rem/1.5 var(--f-body); margin:0 0 18px; }
+.lit-cabinet-copy small { margin-top:0; border-bottom:1px solid var(--c-rule-strong); padding:0 0 8px; color:var(--c-accent); font:600 .68rem var(--f-ui); letter-spacing:.05em; }
 .lit-cabinet-copy small span { margin-left:8px; }
 .lit-cabinet-piece[data-collection-tone="sage"] .lit-cabinet-art { background-color:#d5ddce; }
 .lit-cabinet-piece[data-collection-tone="rose"] .lit-cabinet-art { background-color:#edd9d8; }
