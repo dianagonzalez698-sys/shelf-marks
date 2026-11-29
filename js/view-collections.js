@@ -3,7 +3,7 @@ import { esc, attr, toast, openSheet } from './ui.js';
 import * as assets from './assets.js';
 
 const FEATURES = [
-  {id:'challenges',number:'I',label:'READING PROJECTS',title:'Reading Challenges',description:'Little promises made to the books still waiting.',href:'#/challenges',ornament:'✳'},
+  {id:'challenges',number:'I',label:'READING PROJECTS',title:'Reading Challenges',description:'Little promises made to the books still waiting.',href:'#/challenges',ornament:'✧'},
   {id:'bookmarks',number:'II',label:'KEEPSAKES',title:'Collected Bookmarks',description:'A small museum of reading milestones.',href:'#/bookmarks',ornament:'❧'},
   {id:'words',number:'III',label:'LANGUAGE',title:'Words of the Year',description:'Curious words, gathered like pressed flowers.',href:'#/words',ornament:'✦'},
 ];
@@ -23,7 +23,7 @@ export function collectionsView() {
     <div class="lit-cabinet-art" data-collection-art="${attr(item.id)}">${cover(item) ? `<img src="${attr(cover(item))}" alt="" loading="lazy">` : `<span class="lit-cabinet-ornament" aria-hidden="true">${item.ornament}</span>`}<span class="lit-cabinet-art-edit" aria-hidden="true">Change image</span></div>
     <div class="lit-cabinet-copy"><span class="lit-cabinet-index">${item.type === 'feature' ? item.number : String(index - FEATURES.length + 1).padStart(2,'0')} &nbsp; / &nbsp; ${esc(item.label)}</span>
       <h2 data-preview-title="${attr(item.id)}">${esc(item.title)}</h2><p data-preview-description="${attr(item.id)}">${esc(item.description)}</p>
-      <small>${item.type === 'feature' ? esc(countFor(item.id,marks)) : `${booksOn(item.id).length} ${booksOn(item.id).length === 1 ? 'book' : 'books'}`} <span aria-hidden="true">↗</span></small></div>
+      <small>${item.type === 'feature' ? esc(countFor(item.id,marks)) : `${booksOn(item.id).length} ${booksOn(item.id).length === 1 ? 'book' : 'books'}`} <span aria-hidden="true">↗︎</span></small></div>
   </a>`;
   const editor = (item) => `<details class="lit-curation-item" data-editor="${attr(item.id)}"><summary>${esc(item.title)} <span>${item.type === 'shelf' ? 'Personal shelf' : 'Collection'}</span></summary>
     <div class="lit-curation-fields">${item.type === 'shelf' ? `<label>Shelf name<input maxlength="45" data-edit-field="name" data-item-id="${attr(item.id)}" value="${attr(item.name)}"></label>` : ''}
@@ -42,7 +42,7 @@ export function collectionsView() {
       <div class="lit-cabinet-section-head"><span>THE COLLECTIONS</span><span>${FEATURES.length} CURATED ROOMS</span></div>
       <div class="lit-cabinet-grid">${items.filter(item=>item.type==='feature').map(card).join('')}</div>
       <div class="lit-cabinet-section-head lit-cabinet-shelf-head"><span>PERSONAL SHELVES</span><span>${shelves.length} ${shelves.length === 1 ? 'SHELF' : 'SHELVES'}</span></div>
-      ${shelves.length ? `<div class="lit-cabinet-grid lit-cabinet-personal">${items.filter(item=>item.type==='shelf').map((item,i)=>card(item,i + FEATURES.length)).join('')}</div>` : `<div class="lit-cabinet-empty"><span>✧</span><p>A place for favorite categories—cozy mysteries, rereads, treasured covers, or whatever catches your fancy.</p><a href="#/books">Visit the library ↗</a></div>`}
+      ${shelves.length ? `<div class="lit-cabinet-grid lit-cabinet-personal">${items.filter(item=>item.type==='shelf').map((item,i)=>card(item,i + FEATURES.length)).join('')}</div>` : `<div class="lit-cabinet-empty"><span>✧</span><p>A place for favorite categories—cozy mysteries, rereads, treasured covers, or whatever catches your fancy.</p><a href="#/books">Visit the library ↗︎</a></div>`}
       <details class="lit-curation-tools" id="lit-curation-tools"><summary>✧ Organize & personalize</summary><div class="lit-curation-body">
         <p>Make each collection your own. Covers and paper colors stay independent; your books and reading records are unchanged.</p>
         <form id="lit-curation-create"><label for="lit-new-shelf">New personal shelf</label><div><input id="lit-new-shelf" required maxlength="45" placeholder="e.g. Cozy mysteries"><button type="submit">Create shelf</button></div></form>

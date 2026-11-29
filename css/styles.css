@@ -7013,3 +7013,30 @@ html[data-public-site] { color-scheme: only light !important; background-color: 
 
 /* Preserve authored section colors rather than overriding them on phones. */
 html[data-public-site] body { color-scheme: only light; }
+
+/* Mobile public editorial polish: explicit paper and ink, no emoji-style icons. */
+@media (max-width: 767px) {
+ html[data-public-site] { color-scheme: only light !important; }
+ html[data-public-site] body.is-public { --c-bg:#f7f1e8; --c-bg-raised:#fffcf6; --c-bg-sunk:#eee8dd; --c-ink:#49312b; --c-ink-soft:#66514d; --c-ink-faint:#78645c; --c-rule:#ddd0bd; --c-rule-strong:#bda88f; --c-accent:#a83f62; }
+ body.is-public .tabbar { background:#f7f1e8 !important; background-image:none !important; border-top:1px solid #ddd0bd; }
+ body.is-public .tab { height:54px; font-size:.76rem; letter-spacing:.035em; }
+ body.is-public .tab svg { width:19px; height:19px; }
+ body.is-public .masthead .wordmark { color:#49312b !important; -webkit-text-fill-color:#49312b !important; }
+ body.is-public #app .lit-shelf-tools { gap:10px; padding-block:16px 6px; }
+ body.is-public #app .lit-shelf-count { margin-block:14px 12px; }
+ body.is-public #app .lit-shelf-tabs { gap:14px; }
+ body.is-public #app .lit-shelf-tabs a { font-size:.75rem; padding-block:10px; }
+ body.is-public #app .lit-cabinet-grid { gap:16px; padding-bottom:28px; }
+ body.is-public #app .lit-cabinet-piece:nth-child(n) { grid-template-columns:minmax(82px,.38fr) minmax(0,1fr); gap:14px; padding-top:16px; align-items:center; }
+ body.is-public #app .lit-cabinet-art { min-height:0; aspect-ratio:1; }
+ body.is-public #app .lit-cabinet-ornament { font-size:2rem; color:#a83f62; }
+ body.is-public #app .lit-cabinet-copy { min-width:0; }
+ body.is-public #app .lit-cabinet-copy h2 { font-size:clamp(1.2rem,5vw,1.65rem); }
+ body.is-public #app .lit-cabinet-copy p { font-size:1rem; line-height:1.35; }
+ body.is-public #app .lit-cabinet-copy small { font-size:.72rem; }
+ body.is-public #app .ed-head { margin-bottom:1rem; }
+ body.is-public #app .tick { gap:10px; }
+ body.is-public #app .tick-note { letter-spacing:normal; line-height:1.35; }
+ body.is-public #app .period-detail { white-space:nowrap; }
+ body.is-public #app .period-detail span, body.is-public #app .lit-cabinet-copy small span { font-family:Georgia,serif; font-variant-emoji:text; }
+}

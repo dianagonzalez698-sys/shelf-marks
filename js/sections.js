@@ -576,8 +576,8 @@ export const SECTION_TYPES = {
       const entries = notebook.list().slice(0, Number(sec.limit) || 2);
       return sectionShell(sec, `<div class="lit-optional-notebook">
         <div class="lit-optional-intro">${kicker(sec.kicker)}${headline(sec.title)}
-          <p data-edit="subtitle">${rich(sec.subtitle || '')}</p><a href="#/notebook/new">Write something new ↗</a></div>
-        <div class="lit-optional-entries">${entries.length ? entries.map(e => `<a href="#/notebook/${encodeURIComponent(e.id)}" class="lit-optional-entry"><span>${esc(e.kind.toUpperCase())}</span><h3>${esc(e.title || 'Untitled entry')}</h3><p>${esc(String(e.body || '').replace(/\s+/g,' ').slice(0,180))}</p><small>READ ENTRY ↗</small></a>`).join('') : `<div class="lit-optional-empty"><span>❧</span><h3>Your first page awaits.</h3><p>Start with a passage, a review, or a passing thought.</p><a href="#/notebook/new">OPEN THE NOTEBOOK ↗</a></div>`}</div>
+          <p data-edit="subtitle">${rich(sec.subtitle || '')}</p><a href="#/notebook/new">Write something new ↗︎</a></div>
+        <div class="lit-optional-entries">${entries.length ? entries.map(e => `<a href="#/notebook/${encodeURIComponent(e.id)}" class="lit-optional-entry"><span>${esc(e.kind.toUpperCase())}</span><h3>${esc(e.title || 'Untitled entry')}</h3><p>${esc(String(e.body || '').replace(/\s+/g,' ').slice(0,180))}</p><small>READ ENTRY ↗︎</small></a>`).join('') : `<div class="lit-optional-empty"><span>❧</span><h3>Your first page awaits.</h3><p>Start with a passage, a review, or a passing thought.</p><a href="#/notebook/new">OPEN THE NOTEBOOK ↗︎</a></div>`}</div>
       </div>`);
     },
   },
@@ -597,7 +597,7 @@ export const SECTION_TYPES = {
         <div>${kicker(sec.kicker)}${headline(sec.title)}</div>
         <div class="lit-optional-progress-number"><strong>${p.read}</strong><em>of</em><strong>${p.goal}</strong><span>BOOKS READ IN ${state.settings.year}</span></div>
         <div class="lit-optional-progress-bar"><span style="width:${Math.min(100,p.pct)}%"></span></div>
-        <a href="#/challenges">READING CHALLENGES ↗</a>
+        <a href="#/challenges">READING CHALLENGES ↗︎</a>
       </div>`);
     },
   },
@@ -921,7 +921,7 @@ export const SECTION_TYPES = {
           <span class="tick-body">
             <span class="tick-title">${esc(spec.label)} — ${esc(p.label.replace(/^Q\d · /, ''))}</span>
             <span class="tick-note">${esc(note)}</span>
-          </span><a class="period-detail" href="#/challenge/${encodeURIComponent(challenge.id)}" aria-label="View ${attr(spec.label)} challenge details">Details <span aria-hidden="true">↗</span></a></div>`);
+          </span><a class="period-detail" href="#/challenge/${encodeURIComponent(challenge.id)}" aria-label="View ${attr(spec.label)} challenge details">Details <span aria-hidden="true">↗︎</span></a></div>`);
       }
       if (!rows.length) return '';
       return sectionShell(sec, `
