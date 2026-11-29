@@ -119,6 +119,80 @@ function paintSettingsStylePanel(panel) {
   };
 }
 
+// Simple pages have native content rather than layout records. Store their
+// typography overrides with the page canvas so publishing carries them too.
+let simpleTarget = null;
+const nativeOriginal = new WeakMap();
+const SIMPLE_GROUPS = [
+ ['word-heading','Word page heading','.word-cabinet-head h1'],
+ ['word-intro','Word page introduction','.word-cabinet-head > p:not(.lit-overline)'],
+ ['word-eyebrow','Word page eyebrow','.word-cabinet-head .lit-overline'],
+ ['word-index','Lexicon labels','.word-cabinet-intro span'],
+ ['word-title','Word titles','.word-cabinet-word'],
+ ['word-label','Word labels','.word-cabinet-label'],
+ ['word-note','Word descriptions','.word-cabinet-note'],
+ ['word-count','Word counts','.word-cabinet-foot'],
+ ['word-number','Entry numbers','.word-cabinet-number'],
+ ['collection-title','Collection titles','.lit-cabinet-copy h2'],
+ ['collection-description','Collection descriptions','.lit-cabinet-copy p'],
+ ['collection-count','Collection counts','.lit-cabinet-copy small'],
+ ['collection-index','Collection labels','.lit-cabinet-index'],
+ ['page-title','Page titles','h1'],
+ ['heading','Section headings','h2,h3,h4'],
+ ['overline','Eyebrows','.lit-overline'],
+ ['paragraph','Body copy','p'],
+ ['label','Labels','label,small,.hint'],
+ ['card-title','Book titles','.lit-book-title,.book-title,.lit-shelf-title'],
+];
+function simpleGroup(node) {
+  return SIMPLE_GROUPS.find(([, ,selector])=>node.closest(selector));
+}
+function simpleNodes(id) {
+  const group=SIMPLE_GROUPS.find(g=>g[0]===id);
+  if(!group) return [];
+  return [...document.querySelectorAll('#app '+group[2].split(',').join(',#app '))].filter(el=>simpleGroup(el)?.[0]===id && !el.closest('.canvas-layer'));
+}
+function simpleStyle(id) {return data().find(i=>i.type==='native-style'&&i.group===id)?.style||{};}
+function applySimpleStyles() {
+  if(!simplePage || !activePage || activePage.includes('settings'))return;
+  for(const [id] of SIMPLE_GROUPS){
+    const props=simpleStyle(id);
+    for(const el of simpleNodes(id)){
+      for(const key of ['fontFamily','fontSize','fontWeight','fontStyle','color']) {
+        if(!nativeOriginal.has(el))nativeOriginal.set(el,{});
+        const original=nativeOriginal.get(el);
+        if(!(key in original))original[key]=el.style[key];
+        el.style[key]=props[key]||original[key];
+      }
+    }
+  }
+}
+function updateSimpleStyle(id,patch) {
+  const existing=data().find(i=>i.type==='native-style'&&i.group===id);
+  const style={...simpleStyle(id),...patch};
+  checkpoint();
+  change([...data().filter(i=>i!==existing),{id:existing?.id||uid(),type:'native-style',group:id,style}]);
+}
+function paintSimpleInspector(panel) {
+  const group=SIMPLE_GROUPS.find(g=>g[0]===simpleTarget);
+  if(!group)return;
+  const style=simpleStyle(group[0]);
+  const example=simpleNodes(group[0])[0];
+  if(!example)return;
+  const computed=getComputedStyle(example);
+  const size=Math.round(parseFloat(computed.fontSize))||16;
+  const hex=(computed.color.match(/[0-9]+/g)||[]).slice(0,3).map(n=>Number(n).toString(16).padStart(2,'0')).join('');
+  panel.innerHTML=`<div class="canvas-panel-head"><strong>EDIT TEXT</strong><button type="button" data-canvas="simple-back">← Back</button></div><h3>${esc(group[1])}</h3><p class="canvas-panel-hint">Edits apply to matching text on this page.</p><label>Font<select id="native-font"><option value="">Match site</option>${FONT_STACKS.map(f=>`<option value="${esc(f.value)}" ${style.fontFamily===f.value?'selected':''}>${esc(f.label)}</option>`).join('')}</select></label><label>Size <output id="native-size-value">${size}px</output><input id="native-size" type="range" min="8" max="150" value="${size}"></label><label>Color<input id="native-color" type="color" value="#${hex.length===6?hex:'49312b'}"></label><label>Weight<select id="native-weight">${['400','500','600','700','800'].map(v=>`<option ${String(computed.fontWeight)===v?'selected':''}>${v}</option>`).join('')}</select></label><label><input id="native-italic" type="checkbox" ${computed.fontStyle==='italic'?'checked':''}> Italic</label>`;
+  function preview(key,value){for(const el of simpleNodes(group[0]))el.style[key]=value;}
+  function save(key,value){updateSimpleStyle(group[0],{[key]:value});}
+  panel.querySelector('#native-font').onchange=e=>{preview('fontFamily',e.target.value);save('fontFamily',e.target.value);};
+  panel.querySelector('#native-size').oninput=e=>{panel.querySelector('#native-size-value').textContent=e.target.value+'px';preview('fontSize',e.target.value+'px');};
+  panel.querySelector('#native-size').onchange=e=>save('fontSize',e.target.value+'px');
+  panel.querySelector('#native-color').oninput=e=>preview('color',e.target.value);
+  panel.querySelector('#native-color').onchange=e=>save('color',e.target.value);
+  panel.querySelector('#native-weight').onchange=e=>save('fontWeight',e.target.value);
+  panel.querySelector('#native-italic').onchange=e=>save('fontStyle',e.target.checked?'italic':'normal');
+}
 const records = new Map();
 let activePage = null;
 let simplePage = false;
@@ -144,7 +218,7 @@ const data = () => records.get(idFor(activePage))?.items || [];
 function paintSaveState() {
   const message = document.querySelector('#canvas-toolbar .canvas-save-state');
   if (!message) return;
-  const label = simplePage ? 'Page accents' : 'Design edits';
+  const label = 'Design edits';
   message.textContent = !activePage ? 'Design Mode stays on as you browse'
     : `${label} · ${saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Not saved' : 'Saved on this device'}`;
   message.setAttribute('role', 'status');
@@ -468,7 +542,9 @@ function render({ preservePanel = false } = {}) {
       }
     });
   });
+  applySimpleStyles();
   for (const item of data()) {
+    if (item.type === 'native-style') continue;
     const sec = section(item.sectionId);
     if (!sec) continue;
     let layer = sec.querySelector(':scope > .canvas-layer');
@@ -523,7 +599,7 @@ function paintPanel() {
     const names = { image: 'Visual section', writing: 'Writing section', reading: 'Reading progress', books: 'Book collection' };
     return `<span class="canvas-kind-badge kind-${group}" title="${names[group]}" aria-label="${names[group]}">${marks[group]}</span>`;
   };
-  const layerRows = (items) => [...items].reverse().map((x, index, ordered) => `<div class="canvas-layer-row${selected === x.id ? ' is-active' : ''}${x.hidden ? ' is-hidden' : ''}">
+  const layerRows = (items) => [...items].filter(x=>x.type!=='native-style').reverse().map((x, index, ordered) => `<div class="canvas-layer-row${selected === x.id ? ' is-active' : ''}${x.hidden ? ' is-hidden' : ''}">
     <button class="canvas-layer-name" type="button" data-canvas-select="${esc(x.id)}" aria-label="Edit ${esc(x.label || (x.type === 'text' ? 'text' : 'artwork'))}"><span>${x.locked ? '🔒' : x.type === 'text' ? 'T' : '▧'}</span><span>${esc(x.label || (x.type === 'text' ? x.text.slice(0, 28) : assets.get(x.assetId)?.name || 'Artwork'))}</span></button>
     <span class="canvas-layer-order"><button type="button" data-layer-visible="${esc(x.id)}" aria-label="${x.hidden ? 'Show' : 'Hide'} this layer" aria-pressed="${!x.hidden}" title="${x.hidden ? 'Show layer' : 'Hide layer'}">${x.hidden ? '◌' : '◉'}</button><button type="button" data-layer-move="1" data-layer-id="${esc(x.id)}" aria-label="Bring this layer forward" title="Bring forward" ${index === 0 ? 'disabled' : ''}>↑</button><button type="button" data-layer-move="-1" data-layer-id="${esc(x.id)}" aria-label="Send this layer backward" title="Send backward" ${index === ordered.length - 1 ? 'disabled' : ''}>↓</button></span>
   </div>`).join('');
@@ -534,9 +610,10 @@ function paintPanel() {
       <button type="button" data-canvas="tab-layers" class="${panelMode === 'layers' ? 'active' : ''}">Layers</button>
     </div>`;
   if (panelMode === 'settings-style' && settingsStyleSelected) { paintSettingsStylePanel(panel); return; }
+  if (simplePage && panelMode === 'native-style' && simpleTarget) { paintSimpleInspector(panel); return; }
   if (simplePage && panelMode !== 'selected') {
     panel.innerHTML = `<div class="canvas-panel-head"><strong>${activePage.includes("settings") ? "PAGE DESIGN" : "PAGE ACCENTS"}</strong></div>
-      <p class="canvas-panel-hint">${activePage.includes("settings") ? "Click any heading, label or description on this page to change its font, size, weight or color. Forms still work normally." : "Add text or artwork here. Books, forms and lists remain editable through their usual controls."}</p>
+      <p class="canvas-panel-hint">${activePage.includes("settings") ? "Click any heading, label or description on this page to change its font, size, weight or color. Forms still work normally." : "Click headings, labels or descriptions to style them. Add artwork and text here."}</p>
       <div class="canvas-panel-tabs"><button type="button" data-canvas="tab-add" class="${panelMode !== 'layers' ? 'active' : ''}">Add</button><button type="button" data-canvas="tab-layers" class="${panelMode === 'layers' ? 'active' : ''}">Layers</button></div>
       ${panelMode === 'layers'
         ? `<div class="canvas-layer-list">${data().length ? layerRows(data()) : '<p>No page accents yet.</p>'}</div>`
@@ -1063,6 +1140,7 @@ function ensureTools() {
     }
     const action = e.target.closest('[data-canvas]')?.dataset.canvas;
     if (!action || !editing) return;
+    if (action === 'simple-back') {simpleTarget=null;panelMode='add';render();}
     if (action === 'settings-style-back') {settingsStyleSelected=null;panelMode='add';render();}
     if (action === 'text') add('text');
     if (action === 'image') picker();
@@ -1154,6 +1232,13 @@ function ensureTools() {
   document.addEventListener('dragend', () => { draggedSection = null; });
   // A curtain is part of the next section even when painted over the one
   // above. Clicking the cloth selects its actual owner; dragging moves it.
+  document.getElementById('app')?.addEventListener('click', (e)=>{
+    if(!editing || !simplePage || !activePage || activePage.includes('settings') || e.target.closest('.canvas-item,input,textarea,select,button,[contenteditable],[data-collection-art]'))return;
+    const group=simpleGroup(e.target);
+    if(!group)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    simpleTarget=group[0];selected=null;panelMode='native-style';render();
+  },true);
   document.getElementById('app')?.addEventListener('pointerdown', (e) => {
     if (!editing || e.button !== 0) return;
     const curtain = e.target.closest('.ed-curtain');
@@ -1222,7 +1307,7 @@ function ensureTools() {
   });
 }
 
-export function setPage(pageId, { simple = false } = {}) { settingsStyleSelected = null; activePage = pageId; simplePage = !!simple; selected = null; selectedSectionId = null; selectedText = null; advancedOpen = false; panelMode = simplePage ? 'add' : 'sections'; history = []; future = []; saveState = 'saved'; render(); }
+export function setPage(pageId, { simple = false } = {}) { simpleTarget=null; settingsStyleSelected = null; activePage = pageId; simplePage = !!simple; selected = null; selectedSectionId = null; selectedText = null; advancedOpen = false; panelMode = simplePage ? 'add' : 'sections'; history = []; future = []; saveState = 'saved'; render(); }
 export function setEditing(next) {
   editing = next;
   if (next) { panelMode = simplePage ? 'add' : 'sections'; settingsStyleSelected = null; selectedSectionId = null; selectedText = null; canvasFitEnabled = true; }
