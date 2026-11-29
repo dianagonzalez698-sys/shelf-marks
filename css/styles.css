@@ -6993,9 +6993,23 @@ body.is-public #mode-toggle { display:none !important; }
   body.is-public #app .ed-hero + .ed.has-curtain.curtain-top > .ed-curtain-decor {
     top: 0;
     height: clamp(42px, 15.167vw, 110px);
-    transform: translateY(-100%);
+    transform: translateY(calc(-100% + 9px));
   }
   body.is-public #app .ed-hero:has(+ .ed.has-curtain > .ed-curtain-decor) .hero-type {
     padding-bottom: max(5rem, 19vw);
   }
+}
+
+/* Prevent mobile WebKit from substituting its own dark appearance. */
+html:has(body.is-public) { color-scheme: only light !important; background-color: #f7f1e8; }
+@media (max-width: 767px) {
+  body.is-public { color-scheme: only light; background-color: #f7f1e8; color: #49312b; }
+  body.is-public .masthead, body.is-public .tabbar { background-color: #f7f1e8 !important; border-color: #ddd0bd; color: #49312b; }
+  body.is-public .wordmark { color: #49312b !important; -webkit-text-fill-color: #49312b; }
+  body.is-public .tab { color: #78645c !important; -webkit-text-fill-color: currentColor; }
+  body.is-public .tab[aria-current="page"] { color: #a83f62 !important; }
+  body.is-public #app .ed:not(.ed-dark):not(.has-bg) .ed-title { color: #49312b; }
+  body.is-public #app .ed:not(.ed-dark):not(.has-bg) .ed-sub { color: #66514d; }
+  body.is-public #app .ed:not(.ed-dark):not(.has-bg) .ed-kicker { color: #78645c; }
+  body.is-public #app .ed-hero + .ed.has-curtain.curtain-top > .ed-curtain-decor { top: 0; transform: translateY(calc(-100% + 9px)); }
 }

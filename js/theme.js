@@ -556,6 +556,7 @@ export function getMode() { return state.mode; }
 
 /** The palette actually in force once 'system' is resolved. */
 export function resolvedMode() {
+  if (document.body?.classList.contains('is-public')) return 'light';
   if (state.mode === 'dark') return 'dark';
   if (state.mode === 'system') {
     try {
