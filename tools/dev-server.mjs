@@ -69,7 +69,7 @@ function jsonReply(res,status,data) {
 }
 async function publishRequest(req,res) {
   const origin='http://'+req.headers.host;
-  if(!STUDIO || req.method!=='POST' || req.headers.origin!==origin || req.headers['x-lit-publish']!=='confirmed' || !/^application\\/json(?:;|$)/i.test(req.headers['content-type']||'')) return jsonReply(res,403,{error:'Publishing is available only inside your authenticated private Studio.'});
+  if(!STUDIO || req.method!=='POST' || req.headers.origin!==origin || req.headers['x-lit-publish']!=='confirmed' || String(req.headers['content-type']||'').split(';')[0].trim().toLowerCase()!=='application/json') return jsonReply(res,403,{error:'Publishing is available only inside your authenticated private Studio.'});
   if(publishing) return jsonReply(res,409,{error:'A publish is already running.'});
   publishing=true;
   let dir;
