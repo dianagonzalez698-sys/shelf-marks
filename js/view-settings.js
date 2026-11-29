@@ -2,7 +2,7 @@
 
 import { state, saveSettings, pruneUnlocks, bookmarkStats } from './state.js';
 import { esc, attr, toast, openSheet, confirmSheet } from './ui.js';
-import { exportBackup, importBackup, parseBackup, readFile } from './backup.js';
+import { buildBackup, exportBackup, importBackup, parseBackup, readFile } from './backup.js';
 import { quarters, formatDateTime } from './periods.js';
 import { estimate } from './store.js';
 import * as layout from './layout.js';
@@ -100,8 +100,8 @@ export function settingsView() {
           <div class="settings-backup-actions"><button class="btn btn-primary" type="button" id="do-publish">Publish my changes</button></div>
           <p class="hint" id="published-state">Published: ${esc(publishedStamp())}</p>
           <details class="settings-disclosure"><summary>How publishing works <span>+</span></summary>
-            <p class="hint">Pressing the button saves a publish file to your Downloads. One command then compresses the pictures, writes the public copy and pushes it live:</p>
-            <p class="hint"><code>cd ~/shelf-marks &amp;&amp; ./tools/publish.sh</code></p>
+            <p class="hint">Confirm publishing to send your current journal to the private local server. It filters private content, compresses artwork and pushes the public copy.</p>
+            <p class="hint"><a href="https://github.com/dianagonzalez698-sys/shelf-marks/actions" target="_blank" rel="noopener">View deployment status</a></p>
             <p class="hint">Publishing copies only public content and referenced artwork; personal notes and the Notebook stay in this Studio. Nothing a visitor does can change the published site.</p>
           </details>
         </section>
@@ -200,28 +200,29 @@ export function settingsView() {
         }
       };
 
-      /* publish */
+      /* One-click publish — local authenticated Studio only. */
       root.querySelector('#do-publish').onclick = async (e) => {
-        const btn = e.currentTarget;
-        btn.disabled = true;
+        const btn=e.currentTarget;
+        const approved=await confirmSheet({title:'Publish to the web?',body:'Your public books, challenges and design will be updated. Private notes and Notebook entries remain excluded.',confirm:'Publish now'});
+        if(!approved) return;
+        btn.disabled=true;
+        const label=btn.textContent;
+        btn.textContent='Publishing…';
         try {
-          const res = await exportBackup();
+          const response=await fetch('/__publish',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Lit-Publish':'confirmed'},body:JSON.stringify(buildBackup())});
+          const result=await response.json().catch(()=>({error:'The local Studio server needs to be restarted with the latest update.'}));
+          if(!response.ok) throw new Error(result.error||'Publish failed');
+          const line=root.querySelector('#published-state');
+          if(line) line.textContent='Latest changes pushed — check deployment status.';
           openSheet(`
-            <h2>Ready to publish</h2>
-            <p class="small muted">Saved <code>${esc(res.filename)}</code> to your Downloads
-            (${(res.bytes / 1024 / 1024).toFixed(1)} MB). It holds ${res.counts.books} books,
-            ${res.counts.assets} pictures and your full design.</p>
-            <p class="small muted">Now run this once in Terminal to put it live:</p>
-            <p><code>cd ~/shelf-marks &amp;&amp; ./tools/publish.sh</code></p>
-            <p class="small muted">It picks up the newest publish file on its own, so there is nothing to type in.
-            dianaslitpicks.com updates a minute or two after it finishes.</p>
-            <button class="btn btn-primary btn-block" type="button" data-close>Done</button>
-          `);
-        } catch (_) {
-          toast('Could not build the publish file — storage was unreadable.', 'bad');
-        } finally {
-          btn.disabled = false;
-        }
+            <h2>Changes pushed!</h2>
+            <p class="small muted">GitHub received your privacy-filtered journal. Check deployment status before assuming it is live.</p>
+            <p><a href="https://dianaslitpicks.com/" target="_blank" rel="noopener">View public website</a></p>
+            <p><a href="https://github.com/dianagonzalez698-sys/shelf-marks/actions?query=branch%3Amain" target="_blank" rel="noopener">Track deployment status</a></p>
+            <button class="btn btn-primary btn-block" type="button" data-close>Done</button>`);
+        } catch(error) {
+          openSheet(`<h2>Publishing stopped</h2><p class="small muted">${esc(error.message)}</p><p>Your private journal remains in this browser.</p><button class="btn btn-block" type="button" data-close>Close</button>`);
+        } finally {btn.disabled=false;btn.textContent=label;}
       };
 
       /* import */

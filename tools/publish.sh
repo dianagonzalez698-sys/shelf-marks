@@ -61,7 +61,9 @@ if [[ -f data/published.json ]]; then
     echo "WARNING this file was exported BEFORE the copy already published:"
     echo "  already live: $LIVE_STAMP"
     echo "  this file:    $NEW_STAMP"
-    if [[ "$ASSUME_YES" -ne 1 ]]; then
+    if [[ "$ASSUME_YES" -eq 1 ]]; then
+      echo "Stopped: refusing to overwrite newer published content automatically."; exit 1
+    else
       read -r -p "Publish it anyway, replacing newer content? [y/N] " reply
       [[ "$reply" == [yY]* ]] || { echo "Stopped. Nothing changed."; exit 1; }
     fi

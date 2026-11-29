@@ -5,8 +5,10 @@
 //   node tools/dev-server.mjs [port]
 
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, stat, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { join, extname, normalize, dirname, resolve, relative } from 'node:path';
+import { tmpdir } from 'node:os';
+import { spawn } from 'node:child_process';
 import { timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -50,6 +52,44 @@ const TYPES = {
   '.woff': 'font/woff',
 };
 
+// Only the authenticated loopback Studio may publish. Never expose this on Pages.
+let publishing = false;
+const publishEnv = {...process.env, PATH: [dirname(process.execPath), '/opt/homebrew/bin','/usr/local/bin','/usr/bin','/bin','/usr/sbin','/sbin',process.env.PATH||''].join(':'), GIT_TERMINAL_PROMPT:'0'};
+function runLocal(cmd,args) {
+  return new Promise((ok,fail)=>{
+    const child=spawn(cmd,args,{cwd:ROOT,env:publishEnv,stdio:['ignore','pipe','pipe']});
+    let output='';
+    for(const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{output=(output+chunk.toString()).slice(-12000);});
+    child.on('error',fail);
+    child.on('close',code=>code===0?ok(output):fail(new Error(output.trim()||'Publishing command failed.')));
+  });
+}
+function jsonReply(res,status,data) {
+  res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(data));
+}
+async function publishRequest(req,res) {
+  const origin='http://'+req.headers.host;
+  if(!STUDIO || req.method!=='POST' || req.headers.origin!==origin || req.headers['x-lit-publish']!=='confirmed' || !/^application\\/json(?:;|$)/i.test(req.headers['content-type']||'')) return jsonReply(res,403,{error:'Publishing is available only inside your authenticated private Studio.'});
+  if(publishing) return jsonReply(res,409,{error:'A publish is already running.'});
+  publishing=true;
+  let dir;
+  try {
+    const chunks=[];let bytes=0;
+    for await(const chunk of req){bytes+=chunk.length;if(bytes>512*1024*1024){return jsonReply(res,413,{error:'Snapshot exceeds 512 MB.'});}chunks.push(chunk);}
+    const payload=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    if(payload.app!=='shelf-marks'||!Array.isArray(payload.books)||!payload.exportedAt) throw new Error('Invalid journal snapshot.');
+    dir=await mkdtemp(join(tmpdir(),'lit-owner-publish-'));
+    const file=join(dir,'snapshot.json');
+    await writeFile(file,JSON.stringify(payload),{mode:0o600});
+    if((await runLocal('git',['branch','--show-current'])).trim()!=='main') throw new Error('Switch your local repository to main before publishing.');
+    if((await runLocal('git',['status','--porcelain','--untracked-files=no'])).trim()) throw new Error('Local tracked files have uncommitted changes. Publishing stopped to protect them.');
+    await runLocal('git',['pull','--ff-only','origin','main']);
+    await runLocal('/bin/bash',['tools/publish.sh','--yes',file]);
+    const sha=(await runLocal('git',['rev-parse','HEAD'])).trim();
+    jsonReply(res,200,{sha,website:'https://dianaslitpicks.com/',deployment:'https://github.com/dianagonzalez698-sys/shelf-marks/actions?query=branch%3Amain'});
+  }catch(error){jsonReply(res,500,{error:String(error.message||error).slice(-4000)});}
+  finally {if(dir) await rm(dir,{recursive:true,force:true}).catch(()=>{});publishing=false;}
+}
 createServer(async (req, res) => {
   try {
     if (!['localhost:' + PORT, '127.0.0.1:' + PORT].includes(req.headers.host)) {
@@ -58,6 +98,7 @@ createServer(async (req, res) => {
     if (STUDIO && !authenticated(req)) {
       res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Diana private studio", charset="UTF-8"', 'Cache-Control': 'no-store' }).end('Studio login required'); return;
     }
+    if (req.url === '/__publish') { await publishRequest(req,res); return; }
     if (req.url === '/__owner_studio') {
       res.writeHead(STUDIO ? 200 : 404, {'Content-Type':'application/json', 'Cache-Control':'no-store'}).end(JSON.stringify({studio:STUDIO})); return;
     }
