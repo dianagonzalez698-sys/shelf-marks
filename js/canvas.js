@@ -152,46 +152,154 @@ function simpleNodes(id) {
   if(!group) return [];
   return [...document.querySelectorAll('#app '+group[2].split(',').join(',#app '))].filter(el=>simpleGroup(el)?.[0]===id && !el.closest('.canvas-layer'));
 }
-function simpleStyle(id) {return data().find(i=>i.type==='native-style'&&i.group===id)?.style||{};}
-function applySimpleStyles() {
-  if(!simplePage || !activePage || activePage.includes('settings'))return;
-  for(const [id] of SIMPLE_GROUPS){
-    const props=simpleStyle(id);
-    for(const el of simpleNodes(id)){
-      for(const key of ['fontFamily','fontSize','fontWeight','fontStyle','color']) {
-        if(!nativeOriginal.has(el))nativeOriginal.set(el,{});
-        const original=nativeOriginal.get(el);
-        if(!(key in original))original[key]=el.style[key];
-        el.style[key]=props[key]||original[key];
-      }
-    }
+// Native page sections and individually addressable text. Dynamic record
+// values are styled but never replaced with decorative copies.
+const NATIVE_SECTIONS=[
+ ['word-header','Words introduction','.word-cabinet-head'],
+ ['word-list','Lexicon','.word-cabinet-intro'],
+ ['word-grid','Word entries','.word-cabinet-grid,.word-cabinet-empty'],
+ ['collections-header','Collections introduction','.lit-cabinet-heading'],
+ ['collections-label','Collections label','.lit-cabinet-section-head'],
+ ['collection-card','Collection card','.lit-cabinet-piece'],
+ ['library-header','Library introduction','.lit-shelf-header'],
+ ['library-tabs','Shelf navigation','.lit-shelf-tabs'],
+ ['library-tools','Library tools','.lit-shelf-tools'],
+ ['library-count','Catalogue heading','.lit-shelf-count'],
+ ['library-grid','Book grid','.lit-shelf-grid,.lit-empty-shelf'],
+ ['other-header','Page introduction','header'],
+ ['other-section','Page section','section,article']
+];
+const nativeHtml=new WeakMap();
+const nativeProps=['fontFamily','fontSize','fontWeight','fontStyle','color','textAlign','letterSpacing','lineHeight','maxWidth','paddingTop','paddingBottom','marginTop','marginBottom','backgroundColor','backgroundImage','backgroundSize','backgroundPosition','borderRadius','gap'];
+const editableCopy=new Set(['word-heading','word-intro','word-eyebrow','page-title','overline']);
+function nativeTargets(){
+ const result=[];
+ const seen=new Set();
+ for(const [id,label,selector] of NATIVE_SECTIONS){
+  [...document.querySelectorAll('#app '+selector.split(',').join(',#app '))].forEach((el,i)=>{
+   if(seen.has(el)||el.closest('.canvas-layer,.lit-curation-tools')||el.matches('.canvas-page-surface'))return;
+   seen.add(el);
+   const stable=el.dataset.collectionId||el.dataset.nativeId||el.querySelector('a[href^="#/word/"],a[href^="#/book/"]')?.getAttribute('href')||String(i);
+   result.push({id:id+':'+stable,label,el});
+  });
+ }
+ return result;
+}
+function nativeTexts(){
+ const result=[];
+ for(const [group,label] of SIMPLE_GROUPS){
+  simpleNodes(group).forEach((el,i)=>{
+   if(el.closest('.lit-curation-tools,.visually-hidden,form,button,input,select,.canvas-layer'))return;
+   const link=el.closest('[data-collection-id]')?.dataset.collectionId||el.closest('.word-cabinet-entry')?.querySelector('a')?.getAttribute('href')||el.closest('.lit-shelf-book')?.querySelector('a')?.getAttribute('href')||'';
+   result.push({id:group+':'+(link?link+':'+Array.from(el.closest('[data-collection-id],.word-cabinet-entry,.lit-shelf-book').querySelectorAll(SIMPLE_GROUPS.find(g=>g[0]===group)[2])).indexOf(el):i),group,label,el,copy:editableCopy.has(group)&&!el.closest('.lit-shelf-book,.word-cabinet-entry,.lit-cabinet-piece')});
+  });
+ }
+ return result;
+}
+function nativeRecord(type,id){return data().find(i=>i.type===type&&i.target===id);}
+function applyNative(el,props){
+ if(!nativeOriginal.has(el))nativeOriginal.set(el,{});
+ const original=nativeOriginal.get(el);
+ for(const key of nativeProps){
+  if(!(key in original))original[key]=el.style[key];
+  el.style[key]=props[key]||original[key];
+ }
+}
+function applySimpleStyles(){
+ if(!simplePage||!activePage||activePage.includes('settings'))return;
+ for(const t of nativeTexts()){
+  const legacy=data().find(i=>i.type==='native-style'&&i.group===t.group)?.style||{};
+  const row=nativeRecord('native-text',t.id);
+  applyNative(t.el,{...legacy,...row?.style});
+  if(t.copy){
+   if(!nativeHtml.has(t.el))nativeHtml.set(t.el,t.el.innerHTML);
+   const html=row?.html;
+   const next=typeof html==='string'?rich(html):nativeHtml.get(t.el);
+   if(t.el.innerHTML!==next)t.el.innerHTML=next;
   }
+  t.el.classList.toggle('native-design-target',editing);
+  t.el.classList.toggle('native-design-selected',editing&&panelMode==='native-style'&&simpleTarget===t.id);
+ }
+ for(const t of nativeTargets()){
+  const row=nativeRecord('native-section',t.id);
+  const props={...row?.style};
+  if(row?.assetId){
+   const src=assets.src(row.assetId);
+   if(src){props.backgroundImage='url('+JSON.stringify(src)+')';props.backgroundSize='cover';props.backgroundPosition='center';}
+  }
+  applyNative(t.el,props);
+  t.el.classList.toggle('native-section-target',editing);
+  t.el.classList.toggle('native-design-selected',editing&&panelMode==='native-section'&&simpleTarget===t.id);
+ }
 }
-function updateSimpleStyle(id,patch) {
-  const existing=data().find(i=>i.type==='native-style'&&i.group===id);
-  const style={...simpleStyle(id),...patch};
-  checkpoint();
-  change([...data().filter(i=>i!==existing),{id:existing?.id||uid(),type:'native-style',group:id,style}]);
+function saveNative(type,id,patch){
+ const old=nativeRecord(type,id);
+ const next={...old,...patch,id:old?.id||uid(),type,target:id};
+ if(patch.style)next.style={...old?.style,...patch.style};
+ checkpoint();
+ records.set(idFor(activePage),{id:idFor(activePage),items:[...data().filter(i=>i!==old),next],updatedAt:new Date().toISOString()});
+ persist();
+ applySimpleStyles();
 }
-function paintSimpleInspector(panel) {
-  const group=SIMPLE_GROUPS.find(g=>g[0]===simpleTarget);
-  if(!group)return;
-  const style=simpleStyle(group[0]);
-  const example=simpleNodes(group[0])[0];
-  if(!example)return;
-  const computed=getComputedStyle(example);
-  const size=Math.round(parseFloat(computed.fontSize))||16;
-  const hex=(computed.color.match(/[0-9]+/g)||[]).slice(0,3).map(n=>Number(n).toString(16).padStart(2,'0')).join('');
-  panel.innerHTML=`<div class="canvas-panel-head"><strong>EDIT TEXT</strong><button type="button" data-canvas="simple-back">← Back</button></div><h3>${esc(group[1])}</h3><p class="canvas-panel-hint">Edits apply to matching text on this page.</p><label>Font<select id="native-font"><option value="">Match site</option>${FONT_STACKS.map(f=>`<option value="${esc(f.value)}" ${style.fontFamily===f.value?'selected':''}>${esc(f.label)}</option>`).join('')}</select></label><label>Size <output id="native-size-value">${size}px</output><input id="native-size" type="range" min="8" max="150" value="${size}"></label><label>Color<input id="native-color" type="color" value="#${hex.length===6?hex:'49312b'}"></label><label>Weight<select id="native-weight">${['400','500','600','700','800'].map(v=>`<option ${String(computed.fontWeight)===v?'selected':''}>${v}</option>`).join('')}</select></label><label><input id="native-italic" type="checkbox" ${computed.fontStyle==='italic'?'checked':''}> Italic</label>`;
-  function preview(key,value){for(const el of simpleNodes(group[0]))el.style[key]=value;}
-  function save(key,value){updateSimpleStyle(group[0],{[key]:value});}
-  panel.querySelector('#native-font').onchange=e=>{preview('fontFamily',e.target.value);save('fontFamily',e.target.value);};
-  panel.querySelector('#native-size').oninput=e=>{panel.querySelector('#native-size-value').textContent=e.target.value+'px';preview('fontSize',e.target.value+'px');};
-  panel.querySelector('#native-size').onchange=e=>save('fontSize',e.target.value+'px');
-  panel.querySelector('#native-color').oninput=e=>preview('color',e.target.value);
-  panel.querySelector('#native-color').onchange=e=>save('color',e.target.value);
-  panel.querySelector('#native-weight').onchange=e=>save('fontWeight',e.target.value);
-  panel.querySelector('#native-italic').onchange=e=>save('fontStyle',e.target.checked?'italic':'normal');
+function nativeColor(value,fallback='#49312b'){
+ const hex=(String(value).match(/[0-9]+/g)||[]).slice(0,3).map(n=>Number(n).toString(16).padStart(2,'0')).join('');
+ return hex.length===6?'#'+hex:fallback;
+}
+function paintSimpleInspector(panel){
+ const t=nativeTexts().find(x=>x.id===simpleTarget);
+ if(!t){panelMode='sections';paintPanel();return;}
+ const row=nativeRecord('native-text',t.id);
+ const computed=getComputedStyle(t.el);
+ const size=Math.round(parseFloat(computed.fontSize))||16;
+ const fonts=FONT_STACKS.map(f=>`<option value="${esc(f.value)}" ${(row?.style?.fontFamily||computed.fontFamily)===f.value?'selected':''}>${esc(f.label)}</option>`).join('');
+ panel.innerHTML=`<div class="canvas-panel-head"><strong>EDIT TEXT</strong><button type="button" data-canvas="simple-back">← Back</button></div><h3>${esc(t.label)}</h3><p class="canvas-panel-hint">Editing this element only.</p>
+ ${t.copy?`<div class="canvas-selection-format"><button type="button" data-native-format="bold"><b>B</b></button><button type="button" data-native-format="italic"><i>I</i></button><button type="button" data-native-format="underline"><u>U</u></button><label>Selection font<select id="native-selection-font"><option value="">Choose font</option>${fonts}</select></label></div><div class="canvas-inline-text" id="native-copy" contenteditable="true" role="textbox">${t.el.innerHTML}</div>`:'<p class="canvas-panel-hint">This wording comes from your reading records or live counts. Edit those through their normal content controls.</p>'}
+ <label>Font<select id="native-font"><option value="">Match site</option>${fonts}</select></label>
+ <label>Size <output id="native-size-value">${size}px</output><input id="native-size" type="range" min="8" max="150" value="${size}"></label>
+ <label>Text color<input id="native-color" type="color" value="${nativeColor(computed.color)}"><input id="native-hex" value="${nativeColor(computed.color)}" aria-label="Hex color"></label>
+ <label>Weight<select id="native-weight">${['400','500','600','700','800'].map(v=>`<option ${String(computed.fontWeight)===v?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="canvas-text-italic"><input id="native-italic" type="checkbox" ${computed.fontStyle==='italic'?'checked':''}> Italic</label>
+ <label>Alignment<select id="native-align">${['left','center','right','justify'].map(v=>`<option ${computed.textAlign===v?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label>Letter spacing (px)<input id="native-spacing" type="number" min="-5" max="20" step=".25" value="${parseFloat(computed.letterSpacing)||0}"></label>
+ <button type="button" class="btn btn-primary btn-block" id="native-done">Done</button><button type="button" class="canvas-text-style-reset" id="native-reset">Reset this element</button>`;
+ const save=(key,value)=>saveNative('native-text',t.id,{style:{[key]:value}});
+ const bind=(id,key,transform=v=>v)=>{panel.querySelector(id).onchange=e=>save(key,transform(e.target.value));};
+ bind('#native-font','fontFamily');bind('#native-weight','fontWeight');bind('#native-align','textAlign');bind('#native-spacing','letterSpacing',v=>v+'px');
+ panel.querySelector('#native-italic').onchange=e=>save('fontStyle',e.target.checked?'italic':'normal');
+ panel.querySelector('#native-size').oninput=e=>{panel.querySelector('#native-size-value').textContent=e.target.value+'px';t.el.style.fontSize=e.target.value+'px';};
+ bind('#native-size','fontSize',v=>v+'px');
+ panel.querySelector('#native-color').oninput=e=>{t.el.style.color=e.target.value;panel.querySelector('#native-hex').value=e.target.value;};
+ bind('#native-color','color');
+ panel.querySelector('#native-hex').onchange=e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value))save('color',e.target.value);};
+ const copy=panel.querySelector('#native-copy');
+ if(copy){
+  let selection=null;
+  const remember=()=>{const sel=window.getSelection();if(sel?.rangeCount&&copy.contains(sel.anchorNode)&&copy.contains(sel.focusNode))selection=sel.getRangeAt(0).cloneRange();};
+  copy.onmouseup=remember;copy.onkeyup=remember;
+  const commit=()=>saveNative('native-text',t.id,{html:richValue(copy.innerHTML)});
+  copy.oninput=commit;
+  const format=(command,value)=>{copy.focus();if(selection){const sel=window.getSelection();sel.removeAllRanges();sel.addRange(selection);}document.execCommand(command,false,value);remember();commit();};
+  panel.querySelectorAll('[data-native-format]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>format(b.dataset.nativeFormat);});
+  panel.querySelector('#native-selection-font').onchange=e=>{if(e.target.value)format('fontName',e.target.value);};
+ }
+ panel.querySelector('#native-done').onclick=()=>{simpleTarget=null;panelMode='sections';render();};
+ panel.querySelector('#native-reset').onclick=()=>{checkpoint();change(data().filter(i=>!(i.type==='native-text'&&i.target===t.id)));};
+}
+function paintNativeSection(panel){
+ const t=nativeTargets().find(x=>x.id===simpleTarget);
+ if(!t){panelMode='sections';paintPanel();return;}
+ const row=nativeRecord('native-section',t.id);
+ const computed=getComputedStyle(t.el);
+ panel.innerHTML=`<div class="canvas-panel-head"><strong>EDIT SECTION</strong><button type="button" data-canvas="simple-back">← Back</button></div><h3>${esc(t.label)}</h3><p class="canvas-panel-hint">Changes preview immediately. Click text in this section for typography.</p>
+ ${[['paddingTop','Top padding'],['paddingBottom','Bottom padding'],['marginTop','Space above'],['marginBottom','Space below'],['gap','Item spacing'],['borderRadius','Corner radius']].map(([key,label])=>`<label>${label} <output data-native-output="${key}">${parseFloat(computed[key])||0}px</output><input data-native-spacing="${key}" type="range" min="0" max="180" value="${parseFloat(computed[key])||0}"></label>`).join('')}
+ <label>Background color<input id="native-section-color" type="color" value="${nativeColor(computed.backgroundColor,'#f7f1e8')}"></label><button type="button" class="btn" id="native-section-art">${row?.assetId?'Change background artwork':'Add background artwork'}</button><button type="button" class="btn" id="native-section-clear">Remove background artwork</button>
+ <button type="button" class="btn btn-primary btn-block" data-canvas="simple-back">Done</button><button type="button" class="canvas-text-style-reset" id="native-section-reset">Reset section</button>`;
+ panel.querySelectorAll('[data-native-spacing]').forEach(input=>{const key=input.dataset.nativeSpacing;input.oninput=()=>{t.el.style[key]=input.value+'px';panel.querySelector('[data-native-output="'+key+'"]').textContent=input.value+'px';};input.onchange=()=>saveNative('native-section',t.id,{style:{[key]:input.value+'px'}});});
+ panel.querySelector('#native-section-color').oninput=e=>t.el.style.backgroundColor=e.target.value;
+ panel.querySelector('#native-section-color').onchange=e=>saveNative('native-section',t.id,{style:{backgroundColor:e.target.value}});
+ panel.querySelector('#native-section-art').onclick=()=>picker(assetId=>{saveNative('native-section',t.id,{assetId});paintNativeSection(panel);});
+ panel.querySelector('#native-section-clear').onclick=()=>{saveNative('native-section',t.id,{assetId:null});paintNativeSection(panel);};
+ panel.querySelector('#native-section-reset').onclick=()=>{checkpoint();change(data().filter(i=>!(i.type==='native-section'&&i.target===t.id)));};
 }
 const records = new Map();
 let activePage = null;
@@ -544,7 +652,7 @@ function render({ preservePanel = false } = {}) {
   });
   applySimpleStyles();
   for (const item of data()) {
-    if (item.type === 'native-style') continue;
+    if (item.type?.startsWith('native-')) continue;
     const sec = section(item.sectionId);
     if (!sec) continue;
     let layer = sec.querySelector(':scope > .canvas-layer');
@@ -599,7 +707,7 @@ function paintPanel() {
     const names = { image: 'Visual section', writing: 'Writing section', reading: 'Reading progress', books: 'Book collection' };
     return `<span class="canvas-kind-badge kind-${group}" title="${names[group]}" aria-label="${names[group]}">${marks[group]}</span>`;
   };
-  const layerRows = (items) => [...items].filter(x=>x.type!=='native-style').reverse().map((x, index, ordered) => `<div class="canvas-layer-row${selected === x.id ? ' is-active' : ''}${x.hidden ? ' is-hidden' : ''}">
+  const layerRows = (items) => [...items].filter(x=>!x.type?.startsWith('native-')).reverse().map((x, index, ordered) => `<div class="canvas-layer-row${selected === x.id ? ' is-active' : ''}${x.hidden ? ' is-hidden' : ''}">
     <button class="canvas-layer-name" type="button" data-canvas-select="${esc(x.id)}" aria-label="Edit ${esc(x.label || (x.type === 'text' ? 'text' : 'artwork'))}"><span>${x.locked ? '🔒' : x.type === 'text' ? 'T' : '▧'}</span><span>${esc(x.label || (x.type === 'text' ? x.text.slice(0, 28) : assets.get(x.assetId)?.name || 'Artwork'))}</span></button>
     <span class="canvas-layer-order"><button type="button" data-layer-visible="${esc(x.id)}" aria-label="${x.hidden ? 'Show' : 'Hide'} this layer" aria-pressed="${!x.hidden}" title="${x.hidden ? 'Show layer' : 'Hide layer'}">${x.hidden ? '◌' : '◉'}</button><button type="button" data-layer-move="1" data-layer-id="${esc(x.id)}" aria-label="Bring this layer forward" title="Bring forward" ${index === 0 ? 'disabled' : ''}>↑</button><button type="button" data-layer-move="-1" data-layer-id="${esc(x.id)}" aria-label="Send this layer backward" title="Send backward" ${index === ordered.length - 1 ? 'disabled' : ''}>↓</button></span>
   </div>`).join('');
@@ -610,12 +718,13 @@ function paintPanel() {
       <button type="button" data-canvas="tab-layers" class="${panelMode === 'layers' ? 'active' : ''}">Layers</button>
     </div>`;
   if (panelMode === 'settings-style' && settingsStyleSelected) { paintSettingsStylePanel(panel); return; }
+  if (simplePage && panelMode === 'native-section' && simpleTarget) { paintNativeSection(panel); return; }
   if (simplePage && panelMode === 'native-style' && simpleTarget) { paintSimpleInspector(panel); return; }
   if (simplePage && panelMode !== 'selected') {
     panel.innerHTML = `<div class="canvas-panel-head"><strong>${activePage.includes("settings") ? "PAGE DESIGN" : "PAGE ACCENTS"}</strong></div>
       <p class="canvas-panel-hint">${activePage.includes("settings") ? "Click any heading, label or description on this page to change its font, size, weight or color. Forms still work normally." : "Click headings, labels or descriptions to style them. Add artwork and text here."}</p>
-      <div class="canvas-panel-tabs"><button type="button" data-canvas="tab-add" class="${panelMode !== 'layers' ? 'active' : ''}">Add</button><button type="button" data-canvas="tab-layers" class="${panelMode === 'layers' ? 'active' : ''}">Layers</button></div>
-      ${panelMode === 'layers'
+      <div class="canvas-panel-tabs"><button type="button" data-canvas="tab-sections" class="${panelMode === 'sections' ? 'active' : ''}">Sections</button><button type="button" data-canvas="tab-add" class="${panelMode === 'add' ? 'active' : ''}">Add</button><button type="button" data-canvas="tab-layers" class="${panelMode === 'layers' ? 'active' : ''}">Layers</button></div>
+      ${panelMode === 'sections' && !activePage.includes('settings') ? nativeTargets().map(t=>`<button type="button" class="canvas-add-card" data-native-section="${esc(t.id)}"><strong>${esc(t.label)}</strong><span>Edit spacing and artwork</span></button>`).join('') : panelMode === 'layers'
         ? `<div class="canvas-layer-list">${data().length ? layerRows(data()) : '<p>No page accents yet.</p>'}</div>`
         : `<button class="canvas-add-card" type="button" data-canvas="text"><strong>＋ Add text</strong><span>A personal inscription, small caption or note</span></button><button class="canvas-add-card" type="button" data-canvas="image"><strong>＋ Add floating artwork</strong><span>Use a saved image or upload your own</span></button>`}`;
     return;
@@ -1138,9 +1247,11 @@ function ensureTools() {
         panelMode = 'settings-style';selected = null;render();return;
       }
     }
+    const nativeSection=e.target.closest('[data-native-section]');
+    if(editing&&simplePage&&nativeSection){simpleTarget=nativeSection.dataset.nativeSection;selected=null;panelMode='native-section';render();return;}
     const action = e.target.closest('[data-canvas]')?.dataset.canvas;
     if (!action || !editing) return;
-    if (action === 'simple-back') {simpleTarget=null;panelMode='add';render();}
+    if (action === 'simple-back') {simpleTarget=null;panelMode='sections';render();}
     if (action === 'settings-style-back') {settingsStyleSelected=null;panelMode='add';render();}
     if (action === 'text') add('text');
     if (action === 'image') picker();
@@ -1233,11 +1344,12 @@ function ensureTools() {
   // A curtain is part of the next section even when painted over the one
   // above. Clicking the cloth selects its actual owner; dragging moves it.
   document.getElementById('app')?.addEventListener('click', (e)=>{
-    if(!editing || !simplePage || !activePage || activePage.includes('settings') || e.target.closest('.canvas-item,input,textarea,select,button,[contenteditable],[data-collection-art]'))return;
-    const group=simpleGroup(e.target);
-    if(!group)return;
+    if(!editing || !simplePage || !activePage || activePage.includes('settings') || e.target.closest('.canvas-item,input,textarea,select,button,[contenteditable],[data-collection-art],form,.lit-curation-tools'))return;
+    const target=nativeTexts().filter(t=>t.el.contains(e.target)).sort((a,b)=>a.el.contains(b.el)?1:b.el.contains(a.el)?-1:0)[0];
+    const sec=nativeTargets().filter(t=>t.el.contains(e.target)).sort((a,b)=>a.el.contains(b.el)?1:b.el.contains(a.el)?-1:0)[0];
+    if(!target&&!sec)return;
     e.preventDefault();e.stopImmediatePropagation();
-    simpleTarget=group[0];selected=null;panelMode='native-style';render();
+    simpleTarget=(target||sec).id;selected=null;panelMode=target?'native-style':'native-section';render();
   },true);
   document.getElementById('app')?.addEventListener('pointerdown', (e) => {
     if (!editing || e.button !== 0) return;
@@ -1295,7 +1407,7 @@ function ensureTools() {
     if (e.key === 'Escape' && (selectedSectionId || selectedText)) {
       e.preventDefault();
       selected = null; selectedSectionId = null; selectedText = null;
-      panelMode = simplePage ? 'add' : 'sections';
+      panelMode = 'sections';
       render();
       return;
     }
@@ -1307,10 +1419,10 @@ function ensureTools() {
   });
 }
 
-export function setPage(pageId, { simple = false } = {}) { simpleTarget=null; settingsStyleSelected = null; activePage = pageId; simplePage = !!simple; selected = null; selectedSectionId = null; selectedText = null; advancedOpen = false; panelMode = simplePage ? 'add' : 'sections'; history = []; future = []; saveState = 'saved'; render(); }
+export function setPage(pageId, { simple = false } = {}) { simpleTarget=null; settingsStyleSelected = null; activePage = pageId; simplePage = !!simple; selected = null; selectedSectionId = null; selectedText = null; advancedOpen = false; panelMode = 'sections'; history = []; future = []; saveState = 'saved'; render(); }
 export function setEditing(next) {
   editing = next;
-  if (next) { panelMode = simplePage ? 'add' : 'sections'; settingsStyleSelected = null; selectedSectionId = null; selectedText = null; canvasFitEnabled = true; }
+  if (next) { panelMode = 'sections'; settingsStyleSelected = null; selectedSectionId = null; selectedText = null; canvasFitEnabled = true; }
   ensureTools();
   document.body.classList.toggle('canvas-editing', next);
   if (!next) selected = null;

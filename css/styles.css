@@ -7040,3 +7040,9 @@ html[data-public-site] body { color-scheme: only light; }
  body.is-public #app .period-detail { white-space:nowrap; }
  body.is-public #app .period-detail span, body.is-public #app .lit-cabinet-copy small span { font-family:Georgia,serif; font-variant-emoji:text; }
 }
+
+/* Native editorial sections use the same selection affordances as layout sections. */
+body.canvas-editing #app .native-design-target { cursor: text; }
+body.canvas-editing #app .native-section-target { cursor: pointer; }
+body.canvas-editing #app .native-design-target:hover { outline: 1px dashed var(--c-accent); outline-offset: 3px; }
+body.canvas-editing #app .native-design-selected { outline: 2px solid var(--c-accent); outline-offset: 3px; }
