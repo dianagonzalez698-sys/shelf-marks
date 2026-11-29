@@ -6981,3 +6981,21 @@ body.is-public #book-decor-toggle { display: none !important; }
 
 /* Owner navigation is hidden even while the site is booting. */
 body:not(.is-studio) [data-owner-only] { display: none !important; }
+
+/* Public journal: browsing only; preserve private Studio controls. */
+body.is-public .lit-shelf-controls,
+body.is-public #pick-eligible,
+body.is-public .lit-challenge-invite,
+body.is-public [data-del],
+body.is-public #edit-challenge-inline,
+body.is-public #mode-toggle { display:none !important; }
+@media (max-width: 767px) {
+  body.is-public #app .ed-hero + .ed.has-curtain.curtain-top > .ed-curtain-decor {
+    top: 0;
+    height: clamp(42px, 15.167vw, 110px);
+    transform: translateY(-100%);
+  }
+  body.is-public #app .ed-hero:has(+ .ed.has-curtain > .ed-curtain-decor) .hero-type {
+    padding-bottom: max(5rem, 19vw);
+  }
+}

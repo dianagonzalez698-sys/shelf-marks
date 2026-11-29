@@ -50,6 +50,7 @@ export function collectionsView() {
       </div></details>
     </div>`,
     onMount(root) {
+      if (document.body.classList.contains('is-public')) return;
       const tools = root.querySelector('#lit-curation-tools');
       const openEditorKey = 'dlp:collections-editor';
       try { const id = sessionStorage.getItem(openEditorKey); if (id) { tools.open = true; const editor = [...root.querySelectorAll('[data-editor]')].find(el=>el.dataset.editor===id); if (editor) editor.open = true; } } catch (_) { /* optional */ }

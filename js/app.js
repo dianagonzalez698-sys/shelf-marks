@@ -86,6 +86,8 @@ async function boot() {
       return;
     }
     await published.enterReadingMode(site);
+    document.documentElement.dataset.theme = 'light';
+    document.documentElement.style.colorScheme = 'light';
   } else {
     try {
       await load();

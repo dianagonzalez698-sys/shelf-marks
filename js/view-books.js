@@ -101,13 +101,16 @@ export function booksView(params = {}) {
           event.preventDefault();
         }
       });
+      const publicView = document.body.classList.contains('is-public');
       const shelfManager = root.querySelector('#shelf-manager');
+      if (!publicView) {
       root.addEventListener('pointerdown', (event) => {
         if (shelfManager.open && !shelfManager.contains(event.target)) shelfManager.open = false;
       });
       shelfManager.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') { shelfManager.open = false; shelfManager.querySelector('summary').focus(); }
       });
+      }
       const move = (patch) => {
         const next = {...query,...patch};
         Object.keys(next).forEach(k => { if (!next[k]) delete next[k]; });
@@ -116,6 +119,7 @@ export function booksView(params = {}) {
       };
       form.onsubmit = (e) => { e.preventDefault(); move({search:root.querySelector('#shelf-query').value.trim()}); };
       root.querySelector('#shelf-sort').onchange = (e) => move({sort:e.target.value === 'recent' ? '' : 'title'});
+      if (publicView) return;
       root.querySelectorAll('[data-book-status]').forEach(select => {
         select.onchange = async () => {
           const book = state.books.find(b => b.id === select.dataset.bookStatus);

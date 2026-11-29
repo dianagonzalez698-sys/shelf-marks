@@ -82,7 +82,7 @@ export async function enterReadingMode(data) {
   // agree with the desktop.
   // Settings-only typography belongs to the private Studio.
   if (data.theme) {
-    try { await theme.adoptFromBackup(data.theme, (data.settings && data.settings.year) || data.year, { persist: false }); }
+    try { await theme.adoptFromBackup({ ...data.theme, mode: 'light' }, (data.settings && data.settings.year) || data.year, { persist: false }); }
     catch (_) { /* the stylesheet's own defaults still render the page */ }
   }
 

@@ -62,6 +62,7 @@ export function bookmarksView(params = {}) {
 
 // Choose bookmark illustrations from the journal's saved Picture Library.
 function openBookmarkImagePicker(bookmarkId) {
+  if (document.body.classList.contains('is-public')) return;
   const pictures = assets.list();
   openSheet(`
     <div class="bm-image-library">
@@ -124,6 +125,7 @@ function openBookmarkImagePicker(bookmarkId) {
 }
 
 function openBookmarkArtworkStudio() {
+  if (document.body.classList.contains('is-public')) return;
   const groups = allChallenges().map((challenge) => ({
     challenge, labels: [...bookmarkLabels(challenge)],
   })).filter((group) => group.labels.length);
@@ -256,6 +258,7 @@ export function openBookmark(id, anchor = null) {
     document.addEventListener('keydown', dismissEscape);
   }, 0);
   popout.focus({ preventScroll: true });
+  if (document.body.classList.contains('is-public')) return;
   {
       const pick = popout.querySelector('#bm-pick');
       if (pick) pick.onclick = () => {

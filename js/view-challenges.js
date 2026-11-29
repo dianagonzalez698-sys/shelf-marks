@@ -201,6 +201,7 @@ export function challengeDetailView(params) {
  * again clears the override rather than leaving a redundant one behind.
  */
 export function openEligiblePicker(challenge) {
+  if (document.body.classList.contains('is-public')) return;
   const include = new Set(challenge.includeBooks || []);
   const exclude = new Set(challenge.excludeBooks || []);
   const books = sortedBooks();
@@ -324,6 +325,7 @@ function openChallengeCoverEditor(challenge, root) {
 let pendingChallengeForm = null;
 
 export function openEditor(challenge) {
+  if (document.body.classList.contains('is-public')) return;
   const creating = !challenge;
   const c = challenge || {
     id: '',

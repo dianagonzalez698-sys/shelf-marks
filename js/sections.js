@@ -1352,10 +1352,10 @@ export const SECTION_TYPES = {
       return sectionShell(sec, `
         <div class="ed-head ed-head-split">
           <div>${kicker(sec.kicker)}${headline(sec.title)}</div>
-          <button class="btn btn-sm" type="button" id="pick-eligible">Choose books</button>
+          ${document.body.classList.contains('is-public') ? '' : '<button class="btn btn-sm" type="button" id="pick-eligible">Choose books</button>'}
         </div>
         <p class="hint" style="margin-top:0">${esc(describeFilter(c.filter))} — ${esc(describeWindow(c.window))}.
-          Anything else you want to count, add it by hand.</p>
+          ${document.body.classList.contains('is-public') ? '' : 'Anything else you want to count, add it by hand.'}</p>
         ${rows.length
           ? `<div class="list">${rows.map((b) => `
               <article class="list-row">
@@ -1375,8 +1375,7 @@ export const SECTION_TYPES = {
                 </a>
               </article>`).join('')}</div>`
           : `<div class="empty"><h3>Nothing qualifies yet</h3>
-               <p>No book matches this challenge's rule. Use <b>Choose books</b> to name
-                  the ones that should count anyway.</p></div>`}`);
+               <p>No book matches this challenge's rule. ${document.body.classList.contains('is-public') ? '' : 'Use <b>Choose books</b> to name the ones that should count anyway.'}</p></div>`}`);
     },
   },
 
