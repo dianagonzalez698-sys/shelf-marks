@@ -7157,3 +7157,12 @@ body .reading-status.status-reading { color:var(--status-reading)!important; }
 body .reading-status.status-earned { color:var(--status-earned)!important; }
 body .reading-status.status-dnf { color:var(--status-dnf)!important; }
 .book-earned-label,.shelf-earned-label { font:500 .85rem/1.4 var(--f-body); margin:5px 0; }
+
+/* Botanical green ornamental dividers: actual gaps in the rules, never a paper-colored mask. */
+:root { --divider-ornament:#739D5F; }
+#app .book-archive-hero { border-bottom:0; position:relative; background-image:linear-gradient(var(--c-rule-strong),var(--c-rule-strong)),linear-gradient(var(--c-rule-strong),var(--c-rule-strong)); background-size:calc(50% - 22px) 1px; background-position:left bottom,right bottom; background-repeat:no-repeat; }
+#app .book-archive-hero::after { content:'❧'; color:var(--divider-ornament); background:transparent; padding:0; font:400 1.35rem/1 var(--f-body); margin-bottom:0; position:absolute; bottom:0; left:50%; transform:translate(-50%,50%); pointer-events:none; }
+#app .book-archive-ornamental-rule { color:var(--divider-ornament); background:transparent; gap:16px; }
+#app .book-archive-ornamental-rule span { background:transparent; font:400 1.35rem/1 var(--f-body); }
+#app .ornament { background:transparent; }
+#app .ornament svg { fill:var(--divider-ornament); background:transparent; opacity:1; }
