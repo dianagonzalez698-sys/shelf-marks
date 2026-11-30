@@ -7126,9 +7126,9 @@ body.canvas-editing .collection-open-arrow:hover { background:color-mix(in srgb,
 @media(max-width:740px){#app .book-archive-hero { row-gap:16px; } #app .book-archive-intro { padding-top:0; }}
 
 /* Compact page endings; retain safe area and fixed mobile tab clearance. */
-#app.screen { padding-bottom:calc(var(--h-tabbar) + var(--safe-b) + 16px); }
-@media(min-width:860px){ #app.screen { padding-bottom:20px; } }
-#app :is(.book-archive-page,.literary-shelf,.literary-notebook,.lit-writing-form,.word-cabinet) { padding-bottom:clamp(12px,2vw,24px); }
+#app.screen { padding-bottom:calc(var(--h-tabbar) + var(--safe-b) + 8px); }
+@media(min-width:860px){ #app.screen { padding-bottom:8px; } }
+#app :is(.book-archive-page,.literary-shelf,.literary-notebook,.lit-writing-form,.word-cabinet) { padding-bottom:8px; }
 #app .book-archive-page.is-unwritten .book-archive-aside { margin-bottom:0; }
 #app .book-archive-aside section:last-child { margin-bottom:0; }
 #app .book-archive-aside section { padding-bottom:12px; }
@@ -7138,3 +7138,13 @@ body.canvas-editing .collection-open-arrow:hover { background:color-mix(in srgb,
 #app .lit-challenge-invite { margin-bottom:12px; }
 #app .challenge-detail-toolbar { margin-bottom:12px; }
 #app > .ed:last-child:not(.ed-hero):not(.ed-challengeHero):not(.ed-archFeature):not(.shape-arch):not(.has-curtain):not(.has-trim):not(.has-trim-bottom):not(.has-edge):not(.sp-loose):not(.sp-flush) { padding-bottom:16px; }
+
+/* Remove residual trailing space without clipping artwork or the mobile editor. */
+#app .book-archive-aside section { margin-bottom:0; padding-bottom:0; }
+#app .book-archive-aside section > :last-child { margin-bottom:0; }
+#app .book-archive-page.is-unwritten .book-archive-aside section { padding-bottom:0; }
+#app .lit-cabinet-grid { padding-bottom:8px; }
+#app .bookmark-curator-footer { padding-bottom:4px; }
+#app .challenge-detail-toolbar { margin-bottom:6px !important; }
+#app > .ed:last-child:not(.ed-hero):not(.ed-challengeHero):not(.ed-archFeature):not(.shape-arch):not(.has-curtain):not(.has-trim):not(.has-trim-bottom):not(.has-edge):not(.sp-loose):not(.sp-flush) { padding-bottom:8px; }
+@media(max-width:859px){body.canvas-editing #app.screen { padding-bottom:340px; }}
