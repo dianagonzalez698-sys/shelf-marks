@@ -2,7 +2,7 @@
 // a photo of the real object if you've taken one.
 
 import {
-  state, allChallenges, bookmarkStats, saveBookmarkImage, deleteBookmarkImage,
+  state, allChallenges, bookmarkStats, saveBookmarkImage, deleteBookmarkImage, grandAchievements,
 } from './state.js';
 import {
   esc, attr, toast, markVisual, checkBadge, openSheet, confirmSheet,
@@ -35,6 +35,7 @@ export function bookmarksView(params = {}) {
   // Every block on this page is a section in its layout, so what the Layouts
   // editor lists is exactly what renders.
   const ctx = { have, challenges, tile, collected, total, pct };
+  const grand = grandAchievements();
 
   return {
     title: '',
@@ -44,7 +45,7 @@ export function bookmarksView(params = {}) {
     editPage: ARCHIVE_PAGE_ID,
     html: `<div class="bookmark-curator-intro">
       <span class="lit-overline">THE KEEPSAKE CABINET</span>
-    </div>${renderSections(layout.get(ARCHIVE_PAGE_ID), ctx)}
+    </div><section class="grand-achievement-section"><div class="ed-head-split"><h2 class="ed-subtitle">Grand Achievements</h2><span class="ed-meta">${grand.filter(a=>have.has(a.id)).length} of ${grand.length}</span></div><div class="bm-grid">${grand.map(a=>tile(a.id,a,have.has(a.id))).join('')}</div></section>${renderSections(layout.get(ARCHIVE_PAGE_ID), ctx)}
     <footer class="bookmark-curator-footer"><button type="button" id="bm-artwork-manage">Manage bookmark artwork <span aria-hidden="true">↗</span></button></footer>`,
     onMount(root) {
       const manage = root.querySelector('#bm-artwork-manage');
@@ -129,7 +130,7 @@ function openBookmarkArtworkStudio() {
   const groups = allChallenges().map((challenge) => ({
     challenge, labels: [...bookmarkLabels(challenge)],
   })).filter((group) => group.labels.length);
-  if (!groups.length) return toast('Create a reading challenge first.');
+  groups.unshift({ challenge:{name:'Grand Achievements'}, labels:grandAchievements().map(a=>[a.id,a]) });
   const titles = new Map(groups.flatMap(({ labels }) => labels));
   let activeBookmarkId = null;
 
@@ -190,11 +191,14 @@ export function openBookmark(id, anchor = null) {
     }
   }
 
+  const grand = grandAchievements().find(a=>a.id===id);
+  if (grand) meta = grand;
   const unlock = state.unlocks.find((u) => u.id === id);
   const unlocked = !!unlock;
   const img = state.images.get(id);
 
   const requirement = (() => {
+    if (grand) return grand.requirement;
     if (!challenge) return '';
     if (meta && meta.bonus) return 'Complete every period of this challenge.';
     if (meta?.assignedTitle) return `Finish “${meta.assignedTitle}” to earn this bookmark.`;
@@ -231,7 +235,7 @@ export function openBookmark(id, anchor = null) {
         ${markVisual(id, { unlocked: unlocked || !!img?.dataUrl, bonus: !!meta?.bonus, dataUrl: img?.dataUrl || null })}
       </div>
       <div class="bookmark-detail-copy">
-        <p class="bookmark-detail-collection">${esc(challenge ? challenge.name : 'Reading collection')}</p>
+        <p class="bookmark-detail-collection">${esc(grand ? 'Grand Achievements' : challenge ? challenge.name : 'Reading collection')}</p>
         <h2>${esc(meta ? meta.title : id)}</h2>
         <p class="bookmark-detail-status reading-status ${unlocked?'status-earned':'status-want'}">${unlocked ? '✦ Collected' : 'Not yet collected'}</p>
         <p class="bookmark-detail-requirement">${unlocked ? `Earned ${esc(formatDateTime(unlock.unlockedAt))}` : esc(requirement)}</p>
