@@ -7244,3 +7244,7 @@ body.canvas-editing :is(#canvas-panel,#canvas-toolbar) :is(button,label,select,s
 body.canvas-editing #canvas-panel h3 { font-family:system-ui,sans-serif; font-size:16px; }
 /* Keep actual editable text and font previews in their selected typefaces. */
 @media(max-width:480px){#app .book-archive-minimal .book-archive-intro h1 { font-size:1.5rem; } #app .book-archive-minimal .book-archive-author { font-size:1.1rem; } #app .book-archive-minimal :is(.book-archive-facts,.book-earned-label,.book-archive-dates) { font-size:1rem; }}
+
+/* Build 188 — literary action labels, not Design Mode controls. */
+#app .book-archive-minimal .book-archive-actions :is(.book-archive-primary,.book-archive-edit) { font:400 1.35rem/1.35 'Paper Cake Caps','EB Garamond',serif; letter-spacing:.025em; text-transform:none; }
+@media(max-width:480px){#app .book-archive-minimal .book-archive-actions :is(.book-archive-primary,.book-archive-edit) { font-size:1.15rem; }}
