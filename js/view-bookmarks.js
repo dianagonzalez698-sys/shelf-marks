@@ -2,10 +2,10 @@
 // a photo of the real object if you've taken one.
 
 import {
-  state, allChallenges, bookmarkStats, saveBookmarkImage, deleteBookmarkImage, grandAchievements,
+  state, allChallenges, bookmarkStats, saveBookmarkImage, deleteBookmarkImage, grandAchievements, annualProgress, allQuarterProgress, nonfictionProgress, booksInPeriod,
 } from './state.js';
 import {
-  esc, attr, toast, markVisual, checkBadge, openSheet, confirmSheet,
+  esc, attr, toast, markVisual, checkBadge, openSheet, confirmSheet, progressBar, coverImg,
 } from './ui.js';
 import { evaluate, bookmarkLabels, earningBooks } from './rules.js?v=152';
 import { renderSections } from './sections.js';
@@ -13,7 +13,7 @@ import * as layout from './layout.js';
 import * as assets from './assets.js';
 
 export const ARCHIVE_PAGE_ID = 'bookmarks';
-import { formatDateTime } from './periods.js';
+import { formatDateTime, formatDate, yearPeriod } from './periods.js';
 import { t } from './theme.js';
 
 function tile(id, meta, unlocked) {
@@ -55,6 +55,7 @@ export function bookmarksView(params = {}) {
       });
       if (focus) setTimeout(() => {
         const anchor = [...root.querySelectorAll('[data-bm]')].find((el) => el.dataset.bm === focus);
+        if (anchor) anchor.scrollIntoView({block:'center',inline:'nearest'});
         openBookmark(focus, anchor);
       }, 140);
     },
@@ -310,4 +311,22 @@ export function openBookmark(id, anchor = null) {
         };
       }
   }
+}
+
+export function readingGoalView(params = {}) {
+  const year = state.settings.year;
+  const annual = annualProgress(), nf = nonfictionProgress(), qs = allQuarterProgress();
+  const key = params.id;
+  const award = grandAchievements().find(a => a.periodKey === (key === 'quarter' ? 'quarters' : key));
+  const selected = qs.find(q => q.period.key === params.query?.quarter) || qs[0];
+  const isQuarter = key === 'quarter', isNF = key === 'nonfiction';
+  const title = isQuarter ? 'All Four Seasons' : isNF ? 'A Curious Mind' : 'The Great Eighty';
+  const all = booksInPeriod(isQuarter ? selected.period : yearPeriod(year));
+  const books = all.filter(b => !isNF || b.format === 'nonfiction').sort((a,b)=>String(b.dateFinished).localeCompare(String(a.dateFinished)));
+  const row = (label, value, goal, pct) => `<div class="measure"><div class="measure-head"><p class="ed-kicker">${esc(label)}</p><span class="measure-pct">${pct}%</span></div><p class="measure-stat"><b>${esc(value)}</b> <span>${esc(goal)}</span></p>${progressBar(pct)}</div>`;
+  return {title,tab:'challenges',banner:false,editorial:true,html:`<section class="reading-goal-detail"><a class="reading-goal-back" href="#/">← Back to the year so far</a><p class="ed-kicker">${year} · Reading goals</p><h1 class="ed-title">${title}</h1>
+    <div class="measures">${isQuarter ? qs.map(q=>`<a class="reading-goal-quarter${q===selected?' is-selected':''}" href="#/goal/quarter?quarter=${q.period.key}">${row(q.period.label,q.read,'of '+q.goal+' books',q.pct)}</a>`).join('') : isNF ? row('Nonfiction',nf.actualPct+'%','of '+nf.total+' read · goal '+nf.targetPct+'%',nf.pct) : row('Annual reading challenge',annual.read,'of '+annual.goal+' books',annual.pct)}</div>
+    ${award ? `<a class="reading-goal-reward" href="#/bookmarks?focus=${attr(award.id)}">✦ ${esc(award.title)} · View bookmark ↗</a>` : ''}
+    <h2 class="ed-subtitle">${isQuarter?esc(selected.period.label)+' · Books read':isNF?'Nonfiction books read':'Books read this year'}</h2>
+    <div class="list">${books.length?books.map(b=>`<article class="list-row"><a class="list-row-link" href="#/book/${encodeURIComponent(b.id)}">${coverImg(b)}<span class="grow"><span class="entry-title">${esc(b.title)}</span><span class="entry-meta">${esc(b.author||'')}</span><span class="entry-meta reading-status status-read">Finished ${esc(formatDate(b.dateFinished))}</span></span></a></article>`).join(''):'<p class="hint">No books logged yet.</p>'}</div></section>`};
 }
