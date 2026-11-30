@@ -13,7 +13,7 @@ import { src as assetSrc, get as getAsset } from './assets.js';
 import {
   state, annualProgress, quarterProgress, nonfictionProgress,
   bookmarkStats, allChallenges, getChallenge, sortedBooks, unlockMap,
-  allWords, getWord, wordStats,
+  allWords, getWord, wordStats, bookStatus, bookEarned,
 } from './state.js';
 import { evaluate, describeFilter, describeWindow, bookmarkLabels, eligibility } from './rules.js?v=152';
 import { focusQuarter, focusBimonth, daysLeftLabel, formatDate, yearPeriod, inPeriod } from './periods.js';
@@ -1318,7 +1318,7 @@ export const SECTION_TYPES = {
     fields: [
       { key: 'kicker', label: 'Small label', type: 'rich', styleRole: 'Ui' },
       { key: 'title', label: 'Heading', type: 'rich', styleRole: 'Display' },
-      { key: 'showWhy', label: 'Show why each one counts', type: 'bool' },
+      { key: 'showWhy', label: 'Show bookmark and timing details', type: 'bool' },
       { key: 'showOutside', label: 'Include ones outside the dates', type: 'bool' },
       ...COMMON_FIELDS,
     ],
@@ -1331,11 +1331,14 @@ export const SECTION_TYPES = {
         .filter((b) => sec.showOutside !== false || inWindow.has(b.id))
         .sort((a, b) => String(b.dateFinished || '').localeCompare(String(a.dateFinished || '')));
 
-      const why = (b) => {
-        const e = eligibility(b, c);
-        if (e === 'picked') return '<span class="tag tag-gold">Chosen by hand</span>';
-        return '<span class="tag tag-sage">Matches the rule</span>';
+      const readingLabel = (b) => {
+        const status = bookStatus(b);
+        const label = status === 'read' ? (b.dateFinished ? 'Finished ' + formatDate(b.dateFinished) : 'Finished')
+          : ({ want: 'To read', reading: 'Currently reading', dnf: 'Did not finish' }[status] || 'To read');
+        return `<span class="entry-meta reading-status status-${attr(status)}">${esc(label)}</span>`;
       };
+      const earnedLabel = (b) => bookEarned(b.id, c.id)
+        ? '<span class="reading-status status-earned eligible-earned">✦ Bookmark earned</span>' : '';
 
       return sectionShell(sec, `
         <div class="ed-head ed-head-split">
@@ -1352,13 +1355,12 @@ export const SECTION_TYPES = {
                   <span class="grow">
                     <span class="entry-title">${esc(b.title)}</span>
                     <span class="entry-meta">${esc(b.author || '')}</span>
-                    <span class="entry-meta reading-status status-read">Finished ${esc(formatDate(b.dateFinished))}</span>
-                    <span class="tags">
-                      ${sec.showWhy !== false ? why(b) : ''}
-                      ${inWindow.has(b.id)
-                        ? ''
-                        : `<span class="tag tag-plain">Outside ${esc(describeWindow(c.window))}</span>`}
-                    </span>
+                     ${readingLabel(b)}
+                    ${sec.showWhy !== false ? `<span class="tags">
+                      ${earnedLabel(b)}
+                      ${b.dateFinished && bookStatus(b) === 'read' && !inWindow.has(b.id) && !bookEarned(b.id,c.id)
+                        ? '<span class="entry-meta">Outside challenge dates</span>' : ''}
+                    </span>` : ''}
                   </span>
                 </a>
               </article>`).join('')}</div>`
