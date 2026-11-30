@@ -12,7 +12,7 @@ import { route, startRouter, refresh, navigate, initArtFallback, setRouteGuard }
 import * as navigationUI from './ui.js';
 import { homeView } from './view-home.js';
 import { booksView } from './view-books.js?v=141';
-import { addView, bookFormView, rememberAddOrigin } from './view-book.js?v=152';
+import { addView, bookFormView, rememberAddOrigin } from './view-book.js?v=203';
 import { bookDetailView } from './view-book-detail.js?v=189';
 import { challengesView, challengeDetailView } from './view-challenges.js?v=202';
 import { bookmarksView, readingGoalView } from './view-bookmarks.js?v=201';
