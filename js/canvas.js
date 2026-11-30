@@ -632,6 +632,19 @@ function render({ preservePanel = false } = {}) {
     paintSaveState();
     toolbar.querySelectorAll('[data-canvas="undo"], [data-canvas="redo"]').forEach(button => { button.hidden = !activePage; });
   }
+  const bookControls = document.querySelector('#app .book-archive-minimal')?.bookDesignControls;
+  if (bookControls) {
+    bookControls.setEditing(editing);
+    const panel = document.getElementById('canvas-panel');
+    if (panel && editing) {
+      panel.hidden = false;
+      panel.innerHTML = '<div class="canvas-panel-head"><strong>BOOK DESIGN</strong></div><h3>Floating artwork</h3><p class="canvas-panel-hint">Decorate this book’s journal page.</p>';
+      panel.append(bookControls.toolbar);
+    } else if (panel) {
+      document.querySelector('#app .book-design-source')?.append(bookControls.toolbar);
+    }
+    return;
+  }
   if (!activePage) {
     const panel = document.getElementById('canvas-panel');
     if (panel && editing) {
@@ -1436,4 +1449,4 @@ export function setEditing(next) {
   syncCanvasFit();
   render();
 }
-export function refresh() { if (activePage) render({ preservePanel: panelMode === 'section' || panelMode === 'text' }); }
+export function refresh() { if (activePage || document.querySelector('#app .book-archive-minimal')) render({ preservePanel: panelMode === 'section' || panelMode === 'text' }); }
