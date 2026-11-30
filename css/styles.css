@@ -7060,3 +7060,18 @@ body.canvas-editing .collection-open-arrow:hover { background:color-mix(in srgb,
 .word-books-list .list-row { padding-block:12px; }
 .wrow { cursor:pointer; grid-template-columns:minmax(0,1fr) 2rem; }
 .wrow input[type=checkbox] { width:18px; height:18px; justify-self:center; accent-color:var(--c-accent); }
+
+/* A compact illustrated lexicon, reusing each word's saved artwork. */
+.word-cabinet-head { margin-bottom:clamp(30px,4vw,54px); }
+.word-cabinet-grid { gap:24px 40px; }
+.word-cabinet-grid.is-single { grid-template-columns:minmax(0,1fr); max-width:850px; margin-inline:auto; }
+.word-cabinet-entry:nth-child(even) { transform:none; }
+.word-cabinet-entry a.word-cabinet-card { display:grid; grid-template-columns:minmax(100px,.72fr) minmax(0,1.28fr); align-items:center; gap:clamp(16px,3vw,34px); min-height:0; padding:22px 0; }
+.word-cabinet-copy { display:flex; flex-direction:column; min-width:0; }
+.word-cabinet-art { max-width:240px; width:100%; justify-self:center; }
+.word-cabinet-art figure { margin:0; }
+.word-cabinet-monogram { font:4rem var(--f-display); color:var(--c-accent); text-align:center; }
+.word-cabinet-word { overflow-wrap:normal; hyphens:none; font-size:clamp(1.7rem,3.4vw,3.9rem); }
+.word-cabinet-foot { margin-top:0; padding-top:18px; }
+.word-manual-cover { display:grid; place-items:center; width:42px; min-height:58px; color:var(--c-ink-soft); border:1px solid var(--c-rule); flex-shrink:0; }
+@media(max-width:560px){ .word-cabinet-entry a.word-cabinet-card { grid-template-columns:minmax(80px,.65fr) minmax(0,1.35fr); gap:14px; } .word-cabinet-head h1 { font-size:clamp(2.5rem,9vw,4rem); } }

@@ -290,7 +290,7 @@ def public_snapshot(backup):
     result['books'] = [pick(r, BOOK_FIELDS) for r in backup['books'] if not r.get('deleted')]
     result['words'] = [pick(r, WORD_FIELDS) for r in backup.get('words', []) if not r.get('deleted')]
     for row in result['words']:
-        row['entries'] = [pick(e, {'bookId', 'count'}) for e in row.get('entries', [])]
+        row['entries'] = [pick(e, {'bookId', 'count', 'title', 'author'}) for e in row.get('entries', [])]
     result['settings'] = pick(backup.get('settings') or {}, SETTINGS_FIELDS)
     result['challenges'] = [pick(r, CHALLENGE_FIELDS) for r in backup.get('challenges', [])]
     result['unlocks'] = [pick(r, {'id', 'earnedAt', 'unlockedAt', 'bookId', 'updatedAt'}) for r in backup.get('unlocks', [])]

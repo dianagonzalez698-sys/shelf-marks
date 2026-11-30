@@ -216,8 +216,8 @@ export async function saveWord(word) {
   const record = { ...word, updatedAt: nowISO() };
   if (!record.createdAt) record.createdAt = record.updatedAt;
   record.entries = (record.entries || [])
-    .filter((e) => e && e.bookId)
-    .map((e) => ({ bookId: e.bookId, count: Math.max(0, Number(e.count) || 0) }))
+    .filter((e) => e && (e.bookId || String(e.title || '').trim()))
+    .map((e) => e.bookId ? ({ bookId: e.bookId, count: Math.max(0, Number(e.count) || 0) }) : ({ title: String(e.title || '').trim(), author: String(e.author || '').trim(), count: 1 }))
     .filter((e) => e.count > 0);
   await store.put('words', record);
   const i = state.words.findIndex((w) => w.id === record.id);
@@ -240,9 +240,10 @@ export async function deleteWord(id) {
  * rather than rendering a blank row.
  */
 export function wordStats(word) {
+  const seen = new Set();
   const rows = ((word && word.entries) || [])
-    .map((e) => ({ ...e, book: getBook(e.bookId) }))
-    .filter((r) => r.book)
+    .map((e) => ({ ...e, book: e.bookId ? getBook(e.bookId) : e.title ? {title:e.title,author:e.author||''} : null }))
+    .filter((r) => { if(!r.book)return false; const key=String(r.book.title||'').trim().toLowerCase(); if(seen.has(key))return false;seen.add(key);return true; })
     .sort((a, b) => b.count - a.count
       || String(a.book.title || '').localeCompare(String(b.book.title || '')));
 

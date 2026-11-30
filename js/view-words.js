@@ -8,7 +8,8 @@
 import { state, allWords, getWord, newWord, saveWord, deleteWord, wordStats, sortedBooks } from './state.js';
 import { esc, attr, toast, openSheet, confirmSheet, coverImg, navigate, render } from './ui.js';
 import { renderSections } from './sections.js';
-import { media } from './media.js';
+import { media, figure } from './media.js';
+import * as assets from './assets.js';
 import * as layout from './layout.js';
 
 export const WORD_PAGE_ID = 'word';
@@ -32,15 +33,18 @@ export function wordsView() {
           <p>Some words follow us from book to book. These are the ones I chose to keep.</p>
           <button class="word-cabinet-add" type="button" id="new-word">✧ &nbsp; Keep another word</button>
         </header>
-        ${words.length ? `<div class="word-cabinet-intro"><span>THE LITTLE LEXICON</span><span>${String(words.length).padStart(2,'0')} ENTRIES</span></div><div class="word-cabinet-grid">${words.map((w,i) => {
+        ${words.length ? `<div class="word-cabinet-intro"><span>THE LITTLE LEXICON</span><span>${String(words.length).padStart(2,'0')} ENTRIES</span></div><div class="word-cabinet-grid${words.length===1 ? ' is-single' : ''}">${words.map((w,i) => {
           const st = wordStats(w);
+          const pic=layout.get(wordPageId(w.id)).find(sec=>sec.type==='word' && sec.picture?.assetId)?.picture;
+          const hasPic=pic && assets.src(pic.assetId);
           return `<article class="word-cabinet-entry">
-            <a href="#/word/${encodeURIComponent(w.id)}" aria-label="Open ${attr(w.word || 'Untitled word')}">
-              <span class="word-cabinet-number">${String(i+1).padStart(2,'0')} <span aria-hidden="true">❦</span></span>
+            <a class="word-cabinet-card${hasPic ? ' has-art' : ''}" href="#/word/${encodeURIComponent(w.id)}" aria-label="Open ${attr(w.word || 'Untitled word')}">
+              ${hasPic ? `<div class="word-cabinet-art">${figure({...pic, width:100,rotate:0}, {seed:w.id})}</div>` : '<div class="word-cabinet-monogram" aria-hidden="true">❦</div>'}
+              <div class="word-cabinet-copy"><span class="word-cabinet-number">${String(i+1).padStart(2,'0')} <span aria-hidden="true">❦</span></span>
               <span class="word-cabinet-word">${esc(w.word || 'Untitled')}</span>
               <span class="word-cabinet-label">${esc(w.label || 'A word worth keeping')}${w.period ? ` · ${esc(w.period)}` : ''}</span>
               ${w.note ? `<span class="word-cabinet-note">${esc(w.note)}</span>` : ''}
-              <span class="word-cabinet-foot">${st.books} ${st.books === 1 ? 'book' : 'books'} <span class="word-cabinet-arrow" aria-hidden="true">↗</span></span>
+              <span class="word-cabinet-foot">${st.books} ${st.books === 1 ? 'book' : 'books'} <span class="word-cabinet-arrow" aria-hidden="true">↗︎</span></span></div>
             </a>
           </article>`;
         }).join('')}</div>`
@@ -95,7 +99,8 @@ export function wordDetailView(params) {
 export function openWordEditor(existing) {
   const creating = !existing;
   const word = existing ? { ...existing, entries: [...(existing.entries || [])] } : newWord();
-  const counts = new Map((word.entries || []).map((e) => [e.bookId, e.count]));
+  const counts = new Map((word.entries || []).filter(e=>e.bookId).map((e) => [e.bookId, e.count]));
+  const manual = (word.entries || []).filter(e=>!e.bookId && e.title).map(e=>({...e}));
 
   const bookRows = () => sortedBooks().map((b) => {
     const n = counts.get(b.id) || 0;
@@ -123,8 +128,12 @@ export function openWordEditor(existing) {
     <p class="small muted" style="margin-top:0">Select each book that contains the word. No need to count individual appearances.</p>
     ${state.books.length
       ? `<label class="visually-hidden" for="w-book-search">Find a book</label><input class="w-book-search" type="search" id="w-book-search" placeholder="Find a book in your library…"><div class="wlist">${bookRows()}</div><p class="small muted" id="w-no-results" hidden>No matching books.</p>`
-      : '<p class="hint">No books logged yet — add some first and they will appear here.</p>'}
+      : '<p class="hint">No books in your library yet. Add titles directly below.</p>'}
 
+    <p class="form-heading">Add a title without adding it to your library</p>
+    <div class="field"><label for="w-manual-title">Book title</label><input id="w-manual-title" type="text"></div>
+    <div class="field"><label for="w-manual-author">Author (optional)</label><input id="w-manual-author" type="text"></div>
+    <button class="btn" type="button" id="w-manual-add">Add title</button><div id="w-manual-list"></div>
     <div class="btn-row" style="margin-top:1.2rem">
       <button class="btn btn-primary grow" type="button" data-save>Save</button>
       <button class="btn" type="button" data-close>Cancel</button>
@@ -132,6 +141,10 @@ export function openWordEditor(existing) {
     ${creating ? '' : '<div class="btn-row" style="margin-top:.6rem"><button class="btn btn-danger btn-block" type="button" data-del>Remove this word</button></div>'}
   `, {
     onMount(sheet, close) {
+      const manualList=sheet.querySelector('#w-manual-list');
+      const paintManual=()=>{manualList.innerHTML=manual.map((e,i)=>`<div class="btn-row"><span class="grow">${esc(e.title)}${e.author?' — '+esc(e.author):''}</span><button type="button" class="btn btn-quiet" data-manual-remove="${i}">Remove</button></div>`).join('');manualList.querySelectorAll('[data-manual-remove]').forEach(b=>b.onclick=()=>{manual.splice(Number(b.dataset.manualRemove),1);paintManual();});};
+      paintManual();
+      sheet.querySelector('#w-manual-add').onclick=()=>{const t=sheet.querySelector('#w-manual-title'),a=sheet.querySelector('#w-manual-author');if(!t.value.trim())return;const title=t.value.trim(),author=a.value.trim();if(manual.some(e=>e.title.toLowerCase()===title.toLowerCase()))return;manual.push({title,author,count:1});t.value='';a.value='';paintManual();};
       const searchBooks = sheet.querySelector('#w-book-search');
       if (searchBooks) searchBooks.addEventListener('input', () => {
         const query = searchBooks.value.trim().toLocaleLowerCase();
@@ -157,7 +170,7 @@ export function openWordEditor(existing) {
           label: sheet.querySelector('#w-label').value.trim() || 'Word of the Year',
           period: sheet.querySelector('#w-period').value.trim(),
           note: sheet.querySelector('#w-note').value.trim(),
-          entries: [...counts].map(([bookId, count]) => ({ bookId, count })),
+          entries: [...[...counts].map(([bookId, count]) => ({ bookId, count })), ...manual],
         };
         if (!next.word) { toast('Give it a word first.', 'bad'); return; }
         try {

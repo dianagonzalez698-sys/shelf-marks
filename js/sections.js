@@ -1285,11 +1285,11 @@ export const SECTION_TYPES = {
       const list = st.rows.length
         ? `<div class="list word-books-list">${[...st.rows].sort((a,b)=>a.book.title.localeCompare(b.book.title)).map((r) => `
             <article class="list-row">
-              <a class="list-row-link" href="#/book/${encodeURIComponent(r.book.id)}">
-                ${coverImg(r.book)}
+              ${r.book.id ? `<a class="list-row-link" href="#/book/${encodeURIComponent(r.book.id)}">` : '<div class="list-row-link">'}
+                ${r.book.id ? coverImg(r.book) : '<span class="word-manual-cover" aria-hidden="true">▤</span>'}
                 <span class="grow"><span class="entry-title">${esc(r.book.title)}</span>
                 <span class="entry-meta">${esc(r.book.author || '')}</span></span>
-              </a>
+              ${r.book.id ? '</a>' : '</div>'}
             </article>`).join('')}</div>`
         : `<div class="empty"><h3>No books recorded yet</h3><p>Open <b>Edit</b> to select books containing this word.</p></div>`;
       return sectionShell(sec, `
