@@ -7,7 +7,7 @@ import {
 import {
   esc, attr, toast, markVisual, checkBadge, openSheet, confirmSheet,
 } from './ui.js';
-import { evaluate, bookmarkLabels } from './rules.js?v=152';
+import { evaluate, bookmarkLabels, earningBooks } from './rules.js?v=152';
 import { renderSections } from './sections.js';
 import * as layout from './layout.js';
 import * as assets from './assets.js';
@@ -205,19 +205,20 @@ export function openBookmark(id, anchor = null) {
   // Resolve the book from the same rules that award the bookmark. Older
   // unlock records are historical and do not themselves identify a book.
   let qualifying = [];
-  if (result && unlocked && result.earned.includes(id)) {
-    if (meta?.bonus) qualifying = result.periods.flatMap(p => p.books.slice(0,p.target || p.books.length));
-    else if (period) qualifying = period.books.slice(0,period.target || period.books.length);
-    else if (meta?.assignedTitle) qualifying = (result.periods[0]?.books || []).filter(b => String(b.title || '').trim().toLowerCase() === meta.assignedTitle.trim().toLowerCase());
-    else {
-      const index = result.allBookmarkIds.indexOf(id);
-      const book = result.periods[0]?.books[index];
-      if (book) qualifying = [book];
+  if(unlocked && challenge){
+    const ids=unlock.bookIds?.length?unlock.bookIds:unlock.bookId?[unlock.bookId]:[];
+    qualifying=ids.map(id=>state.books.find(b=>b.id===id)).filter(Boolean);
+    if(!ids.length){
+      qualifying=earningBooks(result,id);
+      if(!qualifying.length){
+        const historical=evaluate(challenge,state.books.map(b=>!b.dateFinished&&b.previousFinishDate?{...b,dateFinished:b.previousFinishDate}:b));
+        qualifying=earningBooks(historical,id);
+      }
     }
   }
   qualifying = [...new Map(qualifying.map(b=>[b.id,b])).values()];
   const eligibleHref = challenge ? '#/challenge/'+encodeURIComponent(challenge.id)+'?focus=eligible' : '';
-  const bookLinks = qualifying.length ? `<div class="bookmark-qualifying-books"><p class="bookmark-detail-collection">${qualifying.length===1?'Book that earned this bookmark':'Books that earned this bookmark'}</p>${qualifying.map(b=>`<a href="#/book/${encodeURIComponent(b.id)}">${esc(b.title)} ↗︎</a>`).join('')}</div>` : unlocked && challenge ? '<p class="bookmark-detail-requirement">No earning book can be identified from the current challenge dates and records.</p>' : '';
+  const bookLinks = qualifying.length ? `<div class="bookmark-qualifying-books"><p class="bookmark-detail-collection">${qualifying.length===1?'Book that earned this bookmark':'Books that earned this bookmark'}</p>${qualifying.map(b=>`<a href="#/book/${encodeURIComponent(b.id)}">${esc(b.title)} ↗︎</a>`).join('')}</div>` : unlocked && challenge ? '<p class="bookmark-detail-requirement">The original book was not saved with this older unlock. Select Qualifying books to review the reading record.</p>' : '';
   const popout = document.createElement('div');
   popout.className = 'bookmark-popout';
   popout.setAttribute('role', 'dialog');

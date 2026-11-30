@@ -302,6 +302,18 @@ export function bookmarkCatalog(challenges) {
 }
 
 // Which bookmarks the current books have earned, keyed by bookmark id.
+export function earningBooks(result,id) {
+  if(!result || !result.earned.includes(id)) return [];
+  const c=result.challenge;
+  if(result.bonus?.bookmarkId===id) return result.periods.flatMap(p=>p.books.slice(0,p.target||p.books.length));
+  const period=result.periods.find(p=>p.bookmarkId===id);
+  if(period)return period.books.slice(0,period.target||period.books.length);
+  const assigned=c.filter?.type==='title' && c.bookmarkTitles?.[id];
+  const books=result.periods[0]?.books||[];
+  if(assigned)return books.filter(b=>norm(b.title)===norm(assigned)).slice(0,1);
+  const index=result.allBookmarkIds.indexOf(id);
+  return index>=0&&books[index]?[books[index]]:[];
+}
 export function earnedBookmarks(challenges, books) {
   const out = new Map();
   (challenges || []).forEach((c) => {
@@ -314,6 +326,7 @@ export function earnedBookmarks(challenges, books) {
         bookmarkId: id,
         challengeId: c.id,
         periodKey: label ? label.periodKey : null,
+        bookIds: [...new Set(earningBooks(result,id).map(b=>b.id))],
       });
     });
   });

@@ -293,7 +293,7 @@ def public_snapshot(backup):
         row['entries'] = [pick(e, {'bookId', 'count', 'title', 'author'}) for e in row.get('entries', [])]
     result['settings'] = pick(backup.get('settings') or {}, SETTINGS_FIELDS)
     result['challenges'] = [pick(r, CHALLENGE_FIELDS) for r in backup.get('challenges', [])]
-    result['unlocks'] = [pick(r, {'id', 'earnedAt', 'unlockedAt', 'bookId', 'updatedAt'}) for r in backup.get('unlocks', [])]
+    result['unlocks'] = [pick(r, {'id', 'earnedAt', 'unlockedAt', 'bookId', 'bookIds', 'updatedAt'}) for r in backup.get('unlocks', [])]
     result['images'] = [pick(r, {'id', 'dataUrl', 'updatedAt'}) for r in backup.get('images', [])]
     result['theme'] = pick(backup.get('theme') or {}, {'id', 'tokens', 'content', 'mode', 'updatedAt'})
     removed_sections = set()

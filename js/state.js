@@ -336,21 +336,29 @@ export async function syncUnlocks() {
   const earned = earnedBookmarks(challenges, state.books);
   const have = unlockMap();
   const fresh = [];
-
+  const repaired = [];
+  const historical = earnedBookmarks(challenges,state.books.map(b=>!b.dateFinished&&b.previousFinishDate?{...b,dateFinished:b.previousFinishDate}:b));
+  for(const u of state.unlocks){
+    if(u.bookIds?.length || u.bookId)continue;
+    const info=earned.get(u.id)||historical.get(u.id);
+    if(info?.bookIds?.length)repaired.push({...u,bookIds:info.bookIds,updatedAt:nowISO()});
+  }
   earned.forEach((info, id) => {
     if (have.has(id)) return;
     fresh.push({
       id,
       challengeId: info.challengeId,
       periodKey: info.periodKey || null,
+      bookIds: info.bookIds || [],
       unlockedAt: nowISO(),
       updatedAt: nowISO(),
     });
   });
 
-  if (fresh.length) {
-    await store.putMany('unlocks', fresh);
-    state.unlocks.push(...fresh);
+  if (fresh.length || repaired.length) {
+    await store.putMany('unlocks', [...fresh,...repaired]);
+    const replacements=new Map(repaired.map(u=>[u.id,u]));
+    state.unlocks=state.unlocks.map(u=>replacements.get(u.id)||u).concat(fresh);
   }
   return fresh.map((f) => f.id);
 }
