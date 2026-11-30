@@ -338,7 +338,43 @@ export function markVisual(id, { bonus = false, unlocked = true, dataUrl = null 
 }
 
 // `error` does not bubble, so listen in the capture phase for the whole app.
+// Trim transparent padding at display time, leaving the original upload intact.
+const bookmarkTrimCache = new Map();
+function trimBookmarkPadding(img) {
+  const source = img.getAttribute('src');
+  if (!source || img.dataset.trimChecked || !img.naturalWidth) return;
+  img.dataset.trimChecked = '1';
+  if (bookmarkTrimCache.has(source)) {
+    const cached = bookmarkTrimCache.get(source);
+    if (cached) img.src = cached;
+    return;
+  }
+  try {
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1200 / Math.max(img.naturalWidth,img.naturalHeight));
+    const w = canvas.width = Math.max(1,Math.round(img.naturalWidth*scale));
+    const h = canvas.height = Math.max(1,Math.round(img.naturalHeight*scale));
+    const ctx = canvas.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(img,0,0,w,h);
+    const pixels = ctx.getImageData(0,0,w,h).data;
+    let left=w, top=h, right=-1, bottom=-1;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
+      if(pixels[(y*w+x)*4+3]>24){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
+    }
+    if(right<left || bottom<top){bookmarkTrimCache.set(source,null);return;}
+    // Only trim actual transparency; preserve intentional pale artwork.
+    if(left===0 && top===0 && right===w-1 && bottom===h-1){bookmarkTrimCache.set(source,null);return;}
+    const crop=document.createElement('canvas');
+    crop.width=right-left+1; crop.height=bottom-top+1;
+    crop.getContext('2d').drawImage(canvas,left,top,crop.width,crop.height,0,0,crop.width,crop.height);
+    const url=crop.toDataURL('image/png');
+    bookmarkTrimCache.set(source,url);
+    img.src=url;
+  } catch (_) { bookmarkTrimCache.set(source,null); }
+}
 export function initArtFallback() {
+  document.addEventListener('load', event => { if(event.target?.matches?.('img.bm-photo')) trimBookmarkPadding(event.target); }, true);
+  document.querySelectorAll('img.bm-photo').forEach(trimBookmarkPadding);
   document.addEventListener('error', (event) => {
     const el = event.target;
     if (!el || el.tagName !== 'IMG' || !el.classList.contains('bm-photo')) return;
