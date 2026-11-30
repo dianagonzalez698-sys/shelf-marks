@@ -53,8 +53,8 @@ export function bookDetailView({ id } = {}) {
         </div>
       </header>
       ${document.body.classList.contains('is-public') ? '' : `<div class="book-archive-next-step book-archive-actions">
-        <button class="book-archive-primary" type="button" id="book-journal-toggle" aria-expanded="false">${hasWriting ? '✎ Edit my journal' : '✎ Write in my journal'}</button>
-        <a class="book-archive-edit" href="#/book/${encodeURIComponent(book.id)}/edit">Edit details ↗</a>
+        <button class="book-archive-primary" style="font-family: 'Paper Cake Caps', serif !important; font-weight:400 !important; font-style:normal !important;" type="button" id="book-journal-toggle" aria-expanded="false">${hasWriting ? '✎ Edit my journal' : '✎ Write in my journal'}</button>
+        <a class="book-archive-edit" style="font-family: 'Paper Cake Caps', serif !important; font-weight:400 !important; font-style:normal !important;" href="#/book/${encodeURIComponent(book.id)}/edit">Edit details ↗</a>
       </div>`}
       ${document.body.classList.contains('is-public') ? '' : `<div class="book-design-source" hidden>${bookDecorMarkup(book, 'toolbar')}</div>`}
       <div class="book-archive-body">
