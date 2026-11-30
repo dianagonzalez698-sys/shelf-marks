@@ -7272,5 +7272,8 @@ body .tabbar .tab[aria-current="page"],
 body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!important; }
 
 /* Build 192 — botanical green for achieved reading totals and progress percentages. */
-:root { --reading-progress-ink:#739D5F; }
+:root { --reading-progress-ink:#567BBE; }
 #app :is(.measure-stat b,.measure-pct,.progress-line .progress-pct,.lit-optional-progress-number strong:first-child,.reading-progress-value) { color:var(--reading-progress-ink)!important; }
+
+/* Build 193 — unify reading progress fills with botanical green. */
+#app :is(.bar .bar-fill,.lit-optional-progress-bar span) { background:#739D5F!important; }
