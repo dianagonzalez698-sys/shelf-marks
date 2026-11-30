@@ -233,7 +233,7 @@ export function openEligiblePicker(challenge) {
       that should, or untick one that shouldn't.
     </p>
     ${books.length
-      ? `<div class="elist">${books.map(row).join('')}</div>`
+      ? `<div class="field"><label for="eligible-search">Search books</label><input id="eligible-search" type="search" placeholder="Search by title or author…" autocomplete="off"></div><p class="hint" id="eligible-no-results" hidden>No matching books.</p><div class="elist">${books.map(row).join('')}</div>`
       : '<p class="hint">No books logged yet.</p>'}
     <div class="btn-row" style="margin-top:1.2rem">
       <button class="btn btn-primary grow" type="button" data-save>Save</button>
@@ -241,6 +241,24 @@ export function openEligiblePicker(challenge) {
     </div>
   `, {
     onMount(sheet, close) {
+      const search = sheet.querySelector('#eligible-search');
+      const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const searchable = books.map(book => ({
+        row: sheet.querySelector('[data-book="'+CSS.escape(book.id)+'"]'),
+        text: normalize([book.title,book.author,...(book.authors || [])].join(' '))
+      }));
+      search?.addEventListener('input', () => {
+        const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+        let count = 0;
+        for (const item of searchable) {
+          const visible = terms.every(term => item.text.includes(term));
+          if (item.row) item.row.style.display = visible ? '' : 'none';
+          if (visible) count++;
+        }
+        sheet.querySelector('#eligible-no-results').hidden = count !== 0;
+        const list = sheet.querySelector('.elist');
+        if (list) list.scrollTop = 0;
+      });
       sheet.querySelectorAll('[data-pick]').forEach((box) => {
         box.addEventListener('change', () => {
           const id = box.dataset.pick;
