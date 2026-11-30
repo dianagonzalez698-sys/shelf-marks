@@ -123,7 +123,7 @@ def encode_image(raw, max_edge):
 
     # Compression is supposed to help; if WebP came out larger than the
     # original (small or already-optimised files do this), keep the original.
-    if len(out) >= len(raw) and not note:
+    if len(out) >= len(raw) and not note and orig_ext:
         return raw, orig_ext, "kept smaller original"
 
     return out, "webp", note
@@ -132,7 +132,7 @@ def encode_image(raw, max_edge):
 def guess_ext(fmt):
     return {
         "JPEG": "jpg", "PNG": "png", "WEBP": "webp",
-        "GIF": "gif", "BMP": "bmp", "TIFF": "tiff",
+        "GIF": "gif", "BMP": "bmp", "TIFF": "tiff", "AVIF": "avif",
     }.get((fmt or "").upper(), "")
 
 
