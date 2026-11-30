@@ -7282,3 +7282,7 @@ body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!im
 .bookmark-popout .bookmark-detail-visual.has-preview .bm-body-wrap { position:relative; overflow:hidden; }
 .bookmark-popout .bookmark-detail-visual.has-preview .bm-photo { filter:grayscale(.7) saturate(.7); }
 .bookmark-popout .bookmark-detail-visual.has-preview .bm-body-wrap::after { content:''; position:absolute; inset:0; background:rgba(115,115,115,.25); pointer-events:none; }
+
+/* Build 196 — meaningful eligible book status labels. */
+#app .ed-challengeEligible .eligible-earned { font:400 1rem/1.4 var(--f-body); letter-spacing:normal; text-transform:none; }
+#app .ed-challengeEligible .tags:not(:has(*)) { display:none; }
