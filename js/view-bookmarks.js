@@ -276,7 +276,24 @@ export function openBookmark(id, anchor = null) {
     : (window.innerHeight - popout.offsetHeight) / 2;
   popout.style.top = `${Math.max(12, top)}px`;
   popout.querySelector('.bookmark-popout-close').onclick = close;
-  popout.querySelectorAll('a').forEach((link) => { link.onclick = (event) => { const same=link.hasAttribute('data-eligible-link') && location.hash.split('?')[0] === eligibleHref.split('?')[0]; close(); if(same){event.preventDefault(); const target=document.querySelector('#app .ed-challengeEligible') || document.querySelector('#app .ed-challengeRecord'); if(target)target.scrollIntoView({block:'start',behavior:'smooth'}); else location.hash=eligibleHref; } }; });
+  popout.querySelectorAll('a').forEach(link => {
+    link.onclick = event => {
+      const eligible = link.hasAttribute('data-eligible-link');
+      close();
+      if (!eligible) return;
+      event.preventDefault();
+      const same = location.hash.split('?')[0] === eligibleHref.split('?')[0];
+      const target = same && document.querySelector('#app .ed-challengeEligible');
+      if (target) {
+        target.scrollIntoView({block:'start',behavior:'smooth'});
+      } else if (location.hash !== eligibleHref) {
+        location.hash = eligibleHref;
+      } else {
+        window.dispatchEvent(new Event('hashchange'));
+        requestAnimationFrame(() => document.querySelector('#app .ed-challengeEligible')?.scrollIntoView({block:'start',behavior:'auto'}));
+      }
+    };
+  });
   window.addEventListener('resize', close);
   setTimeout(() => {
     document.addEventListener('pointerdown', dismissOutside);
