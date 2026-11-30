@@ -7148,3 +7148,12 @@ body.canvas-editing .collection-open-arrow:hover { background:color-mix(in srgb,
 #app .challenge-detail-toolbar { margin-bottom:6px !important; }
 #app > .ed:last-child:not(.ed-hero):not(.ed-challengeHero):not(.ed-archFeature):not(.shape-arch):not(.has-curtain):not(.has-trim):not(.has-trim-bottom):not(.has-edge):not(.sp-loose):not(.sp-flush) { padding-bottom:8px; }
 @media(max-width:859px){body.canvas-editing #app.screen { padding-bottom:340px; }}
+
+/* French Spring reading statuses — separate from challenge progress fills. */
+:root { --status-want:#CE7190; --status-read:#739D5F; --status-reading:#718DBB; --status-earned:#A17AB8; --status-dnf:#78645C; }
+body .reading-status.status-want { color:var(--status-want)!important; }
+body .reading-status.status-read { color:var(--status-read)!important; }
+body .reading-status.status-reading { color:var(--status-reading)!important; }
+body .reading-status.status-earned { color:var(--status-earned)!important; }
+body .reading-status.status-dnf { color:var(--status-dnf)!important; }
+.book-earned-label,.shelf-earned-label { font:500 .85rem/1.4 var(--f-body); margin:5px 0; }

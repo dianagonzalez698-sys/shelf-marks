@@ -146,7 +146,7 @@ function periodTick(p, have) {
         <span class="tag tag-plain nowrap">${p.count} of ${p.target == null ? '—' : p.target}</span>
       </span>
       ${books}
-      ${p.bookmarkId ? `<span class="tick-note">${unlocked ? 'Bookmark collected' : 'Bookmark still locked'}</span>` : ''}
+      ${p.bookmarkId ? `<span class="tick-note reading-status ${unlocked?'status-earned':'status-want'}">${unlocked ? 'Bookmark collected' : 'Bookmark still locked'}</span>` : ''}
     </span>
   </div>`;
 }
@@ -181,7 +181,7 @@ function bookRow(book) {
       <span class="grow">
         <span class="entry-title">${esc(book.title)}</span>
         <span class="entry-meta">${esc(bits.join(' · '))}</span>
-        <span class="entry-meta">Finished ${esc(formatDate(book.dateFinished))}</span>
+        <span class="entry-meta reading-status status-read">Finished ${esc(formatDate(book.dateFinished))}</span>
         <span class="tags">${tags.join('')}</span>
       </span>
     </a>
@@ -1352,7 +1352,7 @@ export const SECTION_TYPES = {
                   <span class="grow">
                     <span class="entry-title">${esc(b.title)}</span>
                     <span class="entry-meta">${esc(b.author || '')}</span>
-                    <span class="entry-meta">Finished ${esc(formatDate(b.dateFinished))}</span>
+                    <span class="entry-meta reading-status status-read">Finished ${esc(formatDate(b.dateFinished))}</span>
                     <span class="tags">
                       ${sec.showWhy !== false ? why(b) : ''}
                       ${inWindow.has(b.id)
@@ -1517,7 +1517,7 @@ export const SECTION_TYPES = {
                <span class="tick-mark" aria-hidden="true">${checkGlyph()}</span>
                <span class="tick-body">
                  <span class="tick-title">Bonus — every period complete</span>
-                 <span class="tick-note">${have.has(c.bonusBookmark) ? 'Collected' : 'Locked'}</span>
+                 <span class="tick-note reading-status ${have.has(c.bonusBookmark)?'status-earned':'status-want'}">${have.has(c.bonusBookmark) ? 'Collected' : 'Locked'}</span>
                </span>
              </div>` : ''}
           </div>`);

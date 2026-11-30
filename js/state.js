@@ -67,7 +67,14 @@ export async function load() {
   state.images = new Map(images.filter((i) => i && i.id).map((i) => [i.id, i]));
   state.words = words.filter((w) => w && w.id && !w.deleted);
   state.ready = true;
-
+  // Repair the owner's explicitly reported test completion once, without
+  // promoting unrelated to-read or reread records with historical dates.
+  const testBook=state.books.find(b=>b.id==='bk_mwfjqjhg_02740ebb9d7a' && b.status==='want' && !b.dateFinished && b.previousFinishDate==='2027-01-01' && !b.completionStatusRepaired);
+  if(testBook){
+    const repaired={...testBook,status:'read',dateFinished:testBook.previousFinishDate,completionStatusRepaired:true,updatedAt:nowISO()};
+    await store.put('books',repaired);
+    state.books=state.books.map(b=>b.id===repaired.id?repaired:b);
+  }
   await syncUnlocks();
   emitChange();
 }
@@ -165,6 +172,8 @@ export function newBook(fields = {}) {
   };
 }
 
+export function bookStatus(book) { return book.status || (book.dateFinished ? 'read' : 'want'); }
+export function bookEarned(bookId, challengeId=null) { const ids=challengeId ? new Set(bookmarkCatalog(allChallenges().filter(c=>c.id===challengeId)).keys()) : null; return state.unlocks.some(u=>(!ids||ids.has(u.id))&&(u.bookId===bookId||u.bookIds?.includes(bookId))); }
 export async function saveBook(book) {
   const record = { ...book, status: book.status || (book.dateFinished ? 'read' : 'want'), updatedAt: nowISO() };
   if (!record.createdAt) record.createdAt = record.updatedAt;

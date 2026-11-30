@@ -91,7 +91,7 @@ function periodDetail(p, have) {
         <span class="tag tag-plain nowrap">${p.count} of ${p.target == null ? '—' : p.target}</span>
       </span>
       ${books}
-      ${p.bookmarkId ? `<span class="tick-note">${unlocked ? 'Bookmark collected' : 'Bookmark still locked'}</span>` : ''}
+      ${p.bookmarkId ? `<span class="tick-note reading-status ${unlocked?'status-earned':'status-want'}">${unlocked ? 'Bookmark collected' : 'Bookmark still locked'}</span>` : ''}
     </span>
   </div>`;
 }

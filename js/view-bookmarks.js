@@ -22,7 +22,7 @@ function tile(id, meta, unlocked) {
     ${markVisual(id, { unlocked, bonus: !!(meta && meta.bonus), dataUrl: img ? img.dataUrl : null })}
     ${unlocked ? checkBadge() : ''}
     <span class="bm-label">${esc(meta ? meta.title : id)}</span>
-    <span class="bm-sub">${unlocked ? 'collected' : 'not yet'}</span>
+    <span class="bm-sub reading-status ${unlocked?'status-earned':'status-want'}">${unlocked ? 'collected' : 'not yet'}</span>
   </button>`;
 }
 
@@ -233,7 +233,7 @@ export function openBookmark(id, anchor = null) {
       <div class="bookmark-detail-copy">
         <p class="bookmark-detail-collection">${esc(challenge ? challenge.name : 'Reading collection')}</p>
         <h2>${esc(meta ? meta.title : id)}</h2>
-        <p class="bookmark-detail-status">${unlocked ? '✦ Collected' : 'Not yet collected'}</p>
+        <p class="bookmark-detail-status reading-status ${unlocked?'status-earned':'status-want'}">${unlocked ? '✦ Collected' : 'Not yet collected'}</p>
         <p class="bookmark-detail-requirement">${unlocked ? `Earned ${esc(formatDateTime(unlock.unlockedAt))}` : esc(requirement)}</p>
         ${!unlocked && img ? '<p class="bookmark-detail-ready">Artwork selected · Reveals when collected</p>' : ''}
       </div>

@@ -1,5 +1,5 @@
 // The Library is a collection first; reading goals are a separate lens.
-import { state, sortedBooks, saveBook, saveSettings, uid } from './state.js';
+import { state, sortedBooks, saveBook, saveSettings, uid, bookEarned, bookStatus } from './state.js';
 import { esc, attr, toast, confirmSheet } from './ui.js';
 import * as assets from './assets.js';
 
@@ -8,7 +8,7 @@ export const STATUS = [
   ['all', 'All books'], ['want', 'Want to read'], ['reading', 'Currently reading'],
   ['read', 'Read'], ['dnf', 'Did not finish'],
 ];
-const statusOf = (b) => b.status || (b.dateFinished ? 'read' : 'want');
+const statusOf = bookStatus;
 
 function filterLink(status, query) {
   const next = {...query};
@@ -58,13 +58,13 @@ export function booksView(params = {}) {
         <label class="lit-shelf-sort">Sort by <select id="shelf-sort"><option value="recent" ${sort === 'recent' ? 'selected' : ''}>Recently added</option><option value="title" ${sort === 'title' ? 'selected' : ''}>Title A–Z</option></select></label></div>
       <div class="lit-shelf-count"><span>THE CATALOGUE</span><span id="shelf-visible-count" aria-live="polite">${String(initialVisible).padStart(2,'0')} ${initialVisible === 1 ? 'VOLUME' : 'VOLUMES'}</span></div>
       ${shown.length ? `<div class="lit-shelf-grid">${shown.map((b,i)=>`<article class="lit-shelf-book" data-searchable="${attr(`${b.title} ${b.author} ${(b.tags || []).join(' ')}`.toLowerCase())}" ${search && !`${b.title} ${b.author} ${(b.tags || []).join(' ')}`.toLowerCase().includes(search) ? 'hidden' : ''}>
-        <div class="lit-shelf-folio"><span>№ ${String(i + 1).padStart(2,'0')}</span><span data-book-folio-status="${attr(b.id)}">${esc(statusOf(b) === 'read' ? 'FINISHED' : statusOf(b) === 'reading' ? 'IN PROGRESS' : statusOf(b) === 'dnf' ? 'SET ASIDE' : 'TO BE READ')}</span></div>
+        <div class="lit-shelf-folio"><span>№ ${String(i + 1).padStart(2,'0')}</span><span class="reading-status status-${attr(statusOf(b))}" data-book-folio-status="${attr(b.id)}">${esc(statusOf(b) === 'read' ? 'FINISHED' : statusOf(b) === 'reading' ? 'IN PROGRESS' : statusOf(b) === 'dnf' ? 'SET ASIDE' : 'TO BE READ')}</span></div>
         <a href="#/book/${encodeURIComponent(b.id)}" class="lit-shelf-cover">${assets.src(b.customCoverAssetId) || b.coverUrl ? `<img src="${attr(assets.src(b.customCoverAssetId) || b.coverUrl)}" alt="Cover of ${attr(b.title)}" loading="lazy">` : `<span>${esc(b.title.slice(0,1))}</span>`}</a>
         <div class="lit-shelf-info">
           <div class="lit-shelf-bibliography"><a href="#/book/${encodeURIComponent(b.id)}"><h2>${esc(b.title)}</h2></a><p>${esc(b.author || 'Author unknown')}</p></div>
-          <div class="lit-shelf-controls">
+          ${bookEarned(b.id)?'<span class="reading-status status-earned shelf-earned-label">✦ Bookmark earned</span>':''}<div class="lit-shelf-controls">
             <label class="visually-hidden" for="shelf-status-${attr(b.id)}">Reading status for ${esc(b.title)}</label>
-            <select id="shelf-status-${attr(b.id)}" class="lit-shelf-status" data-book-status="${attr(b.id)}">${STATUS.filter(([s])=>s !== 'all').map(([s,label])=>`<option value="${s}" ${statusOf(b) === s ? 'selected' : ''}>${label}</option>`).join('')}</select>
+            <select id="shelf-status-${attr(b.id)}" class="lit-shelf-status reading-status status-${attr(statusOf(b))}" data-book-status="${attr(b.id)}">${STATUS.filter(([s])=>s !== 'all').map(([s,label])=>`<option value="${s}" ${statusOf(b) === s ? 'selected' : ''}>${label}</option>`).join('')}</select>
             ${customShelves.length ? `<details class="lit-book-shelves"><summary>Personal shelves ${(b.shelves || []).filter(id=>customShelves.some(s=>s.id===id)).length ? `· ${(b.shelves || []).filter(id=>customShelves.some(s=>s.id===id)).length}` : ''}</summary>
               ${customShelves.map((s)=>`<label><input type="checkbox" data-book-shelf="${attr(b.id)}" value="${attr(s.id)}" ${(b.shelves || []).includes(s.id) ? 'checked' : ''}>${esc(s.name)}</label>`).join('')}
             </details>` : ''}
@@ -129,6 +129,8 @@ export function booksView(params = {}) {
               previousFinishDate: select.value === 'read' ? (book.previousFinishDate || '') : (book.dateFinished || book.previousFinishDate || ''),
               dateFinished: select.value === 'read' ? (book.dateFinished || book.previousFinishDate || '') : ''});
             const folio = root.querySelectorAll('[data-book-folio-status]');
+            const label=[...folio].find(node=>node.dataset.bookFolioStatus===book.id);
+            for(const node of [label,select])if(node){node.classList.remove('status-read','status-want','status-reading','status-dnf');node.classList.add('status-'+select.value);}
             [...folio].find(node => node.dataset.bookFolioStatus === book.id)?.replaceChildren(document.createTextNode({read:'FINISHED',reading:'IN PROGRESS',dnf:'SET ASIDE',want:'TO BE READ'}[select.value] || 'TO BE READ'));
             toast('Shelf updated.', 'good');
           } catch (_) { toast('Could not update this book.', 'bad'); }

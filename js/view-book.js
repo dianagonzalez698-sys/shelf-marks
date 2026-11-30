@@ -448,7 +448,7 @@ export function bookFormView(params = {}) {
         const q = ['Q1', 'Q2', 'Q3', 'Q4'][Math.floor((Number(v.slice(5, 7)) - 1) / 3)];
         hint.textContent = `Counts toward ${q} ${year}.`;
       };
-      finished.addEventListener('change', repaintPeriod);
+      finished.addEventListener('change', () => { if(isValidISO(finished.value)) readingStatus.value='read'; repaintPeriod(); });
       readingStatus.addEventListener('change', repaintPeriod);
       repaintPeriod();
 

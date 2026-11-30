@@ -1,13 +1,13 @@
 // A book is a small page in the reader's literary archive, distinct from the
 // form used to change it. Everything here reads existing book records.
-import { getBook, state, saveBook, allChallenges } from './state.js';
+import { getBook, state, saveBook, allChallenges, bookEarned, bookStatus } from './state.js';
 import { eligibility } from './rules.js?v=152';
 import { esc, attr, coverImg, toast, navigate } from './ui.js';
 import { formatDate } from './periods.js';
 import { src as artworkSrc } from './assets.js';
 import { bookDecorMarkup, mountBookDecor } from './book-decor.js';
 
-const STATUS = { want: 'Want to read', reading: 'Currently reading', read: 'Read', dnf: 'Did not finish' };
+const STATUS = { want: 'Want to read', reading: 'Currently reading', read: 'Finished', dnf: 'Did not finish' };
 const paragraph = (value) => esc(String(value || '')).replace(/\n/g, '<br>');
 
 export function bookDetailView({ id } = {}) {
@@ -17,7 +17,7 @@ export function bookDetailView({ id } = {}) {
     html: '<div class="empty"><h3>That book is not on your shelf.</h3><a class="btn" href="#/books">Back to the Library</a></div>',
   };
 
-  const status = book.status || (book.dateFinished ? 'read' : 'want');
+  const status = bookStatus(book);
   const shelves = (state.settings.customShelves || []).filter(s => (book.shelves || []).includes(s.id));
   // The same eligible-book calculation powers the Challenges page and the
   // Add/Edit Book checkboxes. Manual includes and excludes take precedence
@@ -43,7 +43,7 @@ export function bookDetailView({ id } = {}) {
       <header class="book-archive-hero">
         <div class="book-archive-cover"><div class="book-archive-cover-art">${coverImg(book, { big: true })}</div><p class="book-archive-cover-caption">A BOOK FROM MY SHELVES <span>✦</span></p></div>
         <div class="book-archive-intro">
-          <p class="lit-overline">AN ENTRY FROM MY PERSONAL LIBRARY <span>✦</span> ${esc(STATUS[status] || 'On my shelf')}</p>
+          <p class="lit-overline">AN ENTRY FROM MY PERSONAL LIBRARY <span>✦</span> <span class="reading-status status-${attr(status)}">${esc(STATUS[status] || 'On my shelf')}</span></p>${bookEarned(book.id) ? '<p class="reading-status status-earned book-earned-label">✦ Bookmark earned</p>' : ''}
           <h1>${esc(book.title)}</h1>
           <p class="book-archive-author">by ${esc(book.author || 'Unknown author')}</p>
           ${book.rating ? `<p class="book-archive-rating" aria-label="My rating ${book.rating} out of 5 stars">${'★'.repeat(Math.max(1,Math.min(5,Number(book.rating))))}${'☆'.repeat(5-Math.max(1,Math.min(5,Number(book.rating))))}<span>My rating</span></p>` : ''}
@@ -100,7 +100,7 @@ export function bookDetailView({ id } = {}) {
         </main>
         <aside class="book-archive-aside">
           <section><p class="lit-overline">READING CHALLENGES</p><h3>How it counts</h3>
-            ${matchingChallenges.length ? `<ul>${matchingChallenges.map(({challenge, status: choice})=>`<li><span>✧</span> ${esc(challenge.name)}${choice === 'picked' ? '<small class="book-challenge-picked">Hand-selected</small>' : ''}</li>`).join('')}</ul>` : '<p>No reading challenges selected for this book.</p>'}
+            ${matchingChallenges.length ? `<ul>${matchingChallenges.map(({challenge, status: choice})=>`<li><span class="${bookEarned(book.id,challenge.id)?'reading-status status-earned':''}">${bookEarned(book.id,challenge.id)?'✦':'✧'} ${esc(challenge.name)}</span>${bookEarned(book.id,challenge.id)?'<small class="reading-status status-earned">Bookmark earned</small>':choice === 'picked' ? '<small class="book-challenge-picked">Hand-selected</small>': '<small>Eligible</small>'}</li>`).join('')}</ul>` : '<p>No reading challenges selected for this book.</p>'}
             ${book.dateFinished && status === 'read'
               ? '<small>Finish dates determine which challenge period receives credit.</small>'
               : '<small>Selected challenges appear here now. Their reading progress updates when you finish and log the book.</small>'}
