@@ -7201,3 +7201,22 @@ body .reading-status.status-dnf { color:var(--status-dnf)!important; }
 #app .book-archive-minimal .book-archive-actions .book-archive-edit { grid-column:3; grid-row:1; }
 #app .book-archive-minimal .book-archive-actions .book-decor-tools[hidden] { display:none; }
 @media(max-width:480px){#app .book-archive-minimal .book-archive-hero { grid-template-columns:94px minmax(0,1fr); gap:12px; padding-bottom:30px; } #app .book-archive-minimal .book-archive-intro h1 { font-size:1.4rem; } #app .book-archive-minimal .book-archive-actions { gap:8px; } #app .book-archive-minimal .book-archive-actions :is(.book-archive-primary,#book-decor-toggle,.book-archive-edit) { font-size:.76rem; }}
+
+/* Build 185: readable literary-journal scale, without changing saved artwork coordinates. */
+#app .book-archive-minimal .book-archive-nav,
+#app .book-archive-minimal .book-archive-hero,
+#app .book-archive-minimal .book-archive-actions { max-width:1080px; margin-inline:auto; }
+#app .book-archive-minimal .book-archive-nav a { font:400 1.08rem/1.4 var(--f-body); letter-spacing:normal; text-transform:none; }
+#app .book-archive-minimal .book-archive-hero { grid-template-columns:clamp(112px,17vw,185px) minmax(0,1fr); gap:clamp(20px,3vw,36px); padding-bottom:32px; }
+#app .book-archive-minimal .book-archive-cover { max-width:185px; }
+#app .book-archive-minimal .book-archive-cover .cover { max-height:280px; }
+#app .book-archive-minimal .book-archive-intro h1 { font-size:clamp(1.8rem,3.4vw,2.65rem); }
+#app .book-archive-minimal .book-archive-author { font-size:1.45rem; }
+#app .book-archive-minimal .book-archive-dates { font-size:1.25rem; }
+#app .book-archive-minimal .book-archive-facts,
+#app .book-archive-minimal .book-earned-label { font:400 1.18rem/1.4 var(--f-body); letter-spacing:normal; text-transform:none; }
+#app .book-archive-minimal .book-archive-actions { align-items:center; padding-top:17px; }
+#app .book-archive-minimal .book-archive-actions :is(.book-archive-primary,#book-decor-toggle,.book-archive-edit) { font:400 1.17rem/1.4 var(--f-body); letter-spacing:normal; text-transform:none; }
+#app .book-archive-minimal .book-archive-actions .book-decor-toolbar { padding:0; border:0; }
+#app .book-archive-minimal .book-archive-body { padding-top:clamp(22px,3vw,36px); }
+@media(max-width:480px){#app .book-archive-minimal .book-archive-hero { grid-template-columns:100px minmax(0,1fr); gap:14px; padding-bottom:26px; } #app .book-archive-minimal .book-archive-intro h1 { font-size:1.55rem; } #app .book-archive-minimal .book-archive-author { font-size:1.13rem; } #app .book-archive-minimal :is(.book-archive-dates,.book-archive-facts,.book-earned-label) { font-size:1.02rem; } #app .book-archive-minimal .book-archive-actions :is(.book-archive-primary,#book-decor-toggle,.book-archive-edit) { font-size:.98rem; }}
