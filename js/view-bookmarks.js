@@ -45,7 +45,7 @@ export function bookmarksView(params = {}) {
     editPage: ARCHIVE_PAGE_ID,
     html: `<div class="bookmark-curator-intro">
       <span class="lit-overline">THE KEEPSAKE CABINET</span>
-    </div><section class="grand-achievement-section"><div class="ed-head-split"><h2 class="ed-subtitle">Grand Achievements</h2><span class="ed-meta">${grand.filter(a=>have.has(a.id)).length} of ${grand.length}</span></div><div class="bm-grid">${grand.map(a=>tile(a.id,a,have.has(a.id))).join('')}</div></section>${renderSections(layout.get(ARCHIVE_PAGE_ID), ctx)}
+    </div>${renderSections(layout.get(ARCHIVE_PAGE_ID), ctx)}<section class="grand-achievement-section"><div class="ed-head-split"><h2 class="ed-subtitle">Grand Achievements</h2><span class="ed-meta">${grand.filter(a=>have.has(a.id)).length} of ${grand.length}</span></div><div class="bm-grid">${grand.map(a=>tile(a.id,a,have.has(a.id))).join('')}</div></section>
     <footer class="bookmark-curator-footer"><button type="button" id="bm-artwork-manage">Manage bookmark artwork <span aria-hidden="true">↗</span></button></footer>`,
     onMount(root) {
       const manage = root.querySelector('#bm-artwork-manage');
