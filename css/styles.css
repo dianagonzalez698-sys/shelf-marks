@@ -7050,3 +7050,13 @@ body.canvas-editing #app .native-design-selected { outline: 2px solid var(--c-ac
 /* Keep collection navigation available during Design Mode. */
 body.canvas-editing .collection-open-arrow { cursor:pointer; display:inline-flex; padding:4px 8px; margin:-4px -8px -4px 4px; }
 body.canvas-editing .collection-open-arrow:hover { background:color-mix(in srgb,var(--c-accent) 12%,transparent); border-radius:4px; }
+
+/* Preserve whole words in editorial titles. */
+.word-word { white-space:nowrap; overflow-wrap:normal; word-break:normal; hyphens:none; }
+.book-archive-intro h1 { overflow-wrap:normal; word-break:normal; hyphens:none; max-width:none; }
+.word-books-summary { display:block; text-align:left; margin:0 0 1rem; padding-bottom:1rem; }
+.word-books-summary .wstat { display:flex; align-items:baseline; gap:.8rem; }
+.word-books-summary .wstat-l { margin:0; }
+.word-books-list .list-row { padding-block:12px; }
+.wrow { cursor:pointer; grid-template-columns:minmax(0,1fr) 2rem; }
+.wrow input[type=checkbox] { width:18px; height:18px; justify-self:center; accent-color:var(--c-accent); }

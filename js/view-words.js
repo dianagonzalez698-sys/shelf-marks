@@ -40,7 +40,7 @@ export function wordsView() {
               <span class="word-cabinet-word">${esc(w.word || 'Untitled')}</span>
               <span class="word-cabinet-label">${esc(w.label || 'A word worth keeping')}${w.period ? ` · ${esc(w.period)}` : ''}</span>
               ${w.note ? `<span class="word-cabinet-note">${esc(w.note)}</span>` : ''}
-              <span class="word-cabinet-foot">${st.books} ${st.books === 1 ? 'book' : 'books'} <span>·</span> ${st.total} ${st.total === 1 ? 'appearance' : 'appearances'} <span class="word-cabinet-arrow" aria-hidden="true">↗</span></span>
+              <span class="word-cabinet-foot">${st.books} ${st.books === 1 ? 'book' : 'books'} <span class="word-cabinet-arrow" aria-hidden="true">↗</span></span>
             </a>
           </article>`;
         }).join('')}</div>`
@@ -102,8 +102,7 @@ export function openWordEditor(existing) {
     return `<label class="wrow${n ? ' is-on' : ''}" data-book="${attr(b.id)}">
       <span class="wrow-title">${esc(b.title)}</span>
       <span class="wrow-meta">${esc(b.author || '')}</span>
-      <input type="number" min="0" max="9999" step="1" value="${n || ''}" placeholder="0"
-             data-count="${attr(b.id)}" aria-label="Times in ${attr(b.title)}">
+      <input type="checkbox" ${n ? 'checked' : ''} data-count="${attr(b.id)}" aria-label="Include ${attr(b.title)}">
     </label>`;
   }).join('');
 
@@ -120,8 +119,8 @@ export function openWordEditor(existing) {
     <div class="field"><label for="w-note">A line underneath</label>
       <textarea id="w-note" rows="2" placeholder="Why it stuck.">${esc(word.note || '')}</textarea></div>
 
-    <p class="form-heading" style="margin-top:1.4rem">Where you met it</p>
-    <p class="small muted" style="margin-top:0">Note how often the word appeared. Leave the other books blank.</p>
+    <p class="form-heading" style="margin-top:1.4rem">Books I found it in</p>
+    <p class="small muted" style="margin-top:0">Select each book that contains the word. No need to count individual appearances.</p>
     ${state.books.length
       ? `<label class="visually-hidden" for="w-book-search">Find a book</label><input class="w-book-search" type="search" id="w-book-search" placeholder="Find a book in your library…"><div class="wlist">${bookRows()}</div><p class="small muted" id="w-no-results" hidden>No matching books.</p>`
       : '<p class="hint">No books logged yet — add some first and they will appear here.</p>'}
@@ -145,7 +144,7 @@ export function openWordEditor(existing) {
       });
       sheet.querySelectorAll('[data-count]').forEach((input) => {
         input.addEventListener('input', () => {
-          const n = Math.max(0, Number(input.value) || 0);
+          const n = input.checked ? (counts.get(input.dataset.count) || 1) : 0;
           if (n > 0) counts.set(input.dataset.count, n); else counts.delete(input.dataset.count);
           input.closest('.wrow').classList.toggle('is-on', n > 0);
         });

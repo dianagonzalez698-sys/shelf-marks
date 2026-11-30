@@ -450,6 +450,30 @@ export function setRouteGuard(fn) {
   routeGuard = typeof fn === 'function' ? fn : () => null;
 }
 
+let titleFitObserver;
+function fitEditorialTitles(){
+  titleFitObserver?.disconnect();
+  const nodes=[...document.querySelectorAll('#app .word-word,#app .book-archive-intro h1')];
+  const fit=el=>{
+    if(el.dataset.fitOriginal!==undefined)el.style.fontSize=el.dataset.fitOriginal;
+    else el.dataset.fitOriginal=el.style.fontSize;
+    if(!el.clientWidth)return;
+    const size=parseFloat(getComputedStyle(el).fontSize);
+    if(!size)return;
+    const range=document.createRange();range.selectNodeContents(el);
+    if(el.matches('.word-word') || !el.textContent.trim().includes(' ')){
+      el.style.whiteSpace='nowrap';
+      const width=range.getBoundingClientRect().width;
+      if(width>el.clientWidth)el.style.fontSize=Math.max(12,Math.floor(size*el.clientWidth/width*.97))+'px';
+    }
+  };
+  nodes.forEach(fit);
+  if(typeof ResizeObserver!=='undefined'){
+    titleFitObserver=new ResizeObserver(entries=>{for(const entry of entries){const el=entry.target;if(el.dataset.fitWidth===String(el.clientWidth))continue;el.dataset.fitWidth=String(el.clientWidth);fit(el);}});
+    nodes.forEach(el=>titleFitObserver.observe(el));
+  }
+  document.fonts?.ready.then(()=>nodes.filter(el=>el.isConnected).forEach(fit));
+}
 export function render() {
   if (rendering) return;
   rendering = true;
@@ -522,6 +546,7 @@ export function render() {
     });
     if (typeof view.onMount === 'function') view.onMount(app);
     refreshEditLayer();
+    fitEditorialTitles();
     if (path === previousPath) window.scrollTo(0, previousScrollY);
     if (query.design === '1' && path !== previousPath && view.editPage
       && !document.body.classList.contains('is-public')) startEditing();

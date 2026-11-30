@@ -108,7 +108,7 @@ export function wordSectionEditableText(sec, key) {
   if (key === 'wordDescription') return w.note || '';
   if (key === 'wordFooter') {
     const stats = wordStats(w);
-    return stats.books ? `${stats.books} book${stats.books === 1 ? '' : 's'} · ${stats.total} time${stats.total === 1 ? '' : 's'}` : 'Nothing logged against it yet';
+    return stats.books ? `${stats.books} book${stats.books === 1 ? '' : 's'}` : 'Nothing logged against it yet';
   }
   return '';
 }
@@ -1240,7 +1240,7 @@ export const SECTION_TYPES = {
       }
       const st = wordStats(w);
        const tally = st.books
-        ? `${st.books} book${st.books === 1 ? '' : 's'} · ${st.total} time${st.total === 1 ? '' : 's'}`
+        ? `${st.books} book${st.books === 1 ? '' : 's'}`
         : 'Nothing logged against it yet';
       const hasPic = hasAsset(sec.picture);
 
@@ -1269,7 +1269,7 @@ export const SECTION_TYPES = {
     label: 'Word — where you met it',
     blurb: 'Every book the word turned up in, counted, with the tallies.',
     needs: 'word',
-    create: () => ({ kicker: 'The record', title: 'Where you met it', showStats: true }),
+    create: () => ({ kicker: 'The record', title: 'Books I found it in', showStats: true }),
     fields: [
       { key: 'kicker', label: 'Small label', type: 'rich', styleRole: 'Ui' },
       { key: 'title', label: 'Heading', type: 'rich', styleRole: 'Display' },
@@ -1281,34 +1281,19 @@ export const SECTION_TYPES = {
       const stat = (n, l) => `<div class="wstat"><span class="wstat-n">${esc(n)}</span>
         <span class="wstat-l">${esc(l)}</span></div>`;
 
-      const figures = sec.showStats === false ? '' : `<div class="wstats">
-        ${stat(st.books, st.books === 1 ? 'book' : 'books')}
-        ${stat(st.total, 'times in all')}
-        ${stat(st.average, 'average a book')}
-        ${stat(`${st.share}%`, 'of everything read')}
-      </div>
-      ${st.mostIn ? `<p class="marginalia center">Thickest in
-        <a href="#/book/${encodeURIComponent(st.mostIn.id)}">${esc(st.mostIn.title)}</a>
-        — ${st.mostCount} time${st.mostCount === 1 ? '' : 's'}.</p>` : ''}`;
-
+      const figures = sec.showStats === false ? '' : `<div class="wstats word-books-summary">${stat(st.books, st.books === 1 ? 'book containing this word' : 'books containing this word')}</div>`;
       const list = st.rows.length
-        ? `<div class="list">${st.rows.map((r) => `
+        ? `<div class="list word-books-list">${[...st.rows].sort((a,b)=>a.book.title.localeCompare(b.book.title)).map((r) => `
             <article class="list-row">
               <a class="list-row-link" href="#/book/${encodeURIComponent(r.book.id)}">
                 ${coverImg(r.book)}
-                <span class="grow">
-                  <span class="entry-title">${esc(r.book.title)}</span>
-                  <span class="entry-meta">${esc(r.book.author || '')}</span>
-                  <span class="entry-meta">Finished ${esc(formatDate(r.book.dateFinished))}</span>
-                </span>
+                <span class="grow"><span class="entry-title">${esc(r.book.title)}</span>
+                <span class="entry-meta">${esc(r.book.author || '')}</span></span>
               </a>
-              <span class="word-count" title="times the word appears">${r.count}&times;</span>
             </article>`).join('')}</div>`
-        : `<div class="empty"><h3>Nothing logged against this word yet</h3>
-             <p>Open <b>Edit</b> above and add the books you met it in.</p></div>`;
-
+        : `<div class="empty"><h3>No books recorded yet</h3><p>Open <b>Edit</b> to select books containing this word.</p></div>`;
       return sectionShell(sec, `
-        <div class="ed-head"><div>${kicker(sec.kicker)}${headline(sec.title)}</div></div>
+        <div class="ed-head"><div>${kicker(sec.kicker)}${headline(sec.title === 'Where you met it' ? 'Books I found it in' : sec.title)}</div></div>
         ${figures}
         ${list}`);
     },
