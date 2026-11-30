@@ -227,15 +227,15 @@ export function openBookmark(id, anchor = null) {
   popout.innerHTML = `
     <button class="bookmark-popout-close" type="button" aria-label="Close bookmark details">×</button>
     <div class="bookmark-detail">
-      <div class="bookmark-detail-visual${unlocked ? '' : ' is-waiting'}">
-        ${markVisual(id, { unlocked, bonus: !!meta?.bonus, dataUrl: img?.dataUrl || null })}
+      <div class="bookmark-detail-visual${unlocked ? '' : img?.dataUrl ? ' is-waiting has-preview' : ' is-waiting'}">
+        ${markVisual(id, { unlocked: unlocked || !!img?.dataUrl, bonus: !!meta?.bonus, dataUrl: img?.dataUrl || null })}
       </div>
       <div class="bookmark-detail-copy">
         <p class="bookmark-detail-collection">${esc(challenge ? challenge.name : 'Reading collection')}</p>
         <h2>${esc(meta ? meta.title : id)}</h2>
         <p class="bookmark-detail-status reading-status ${unlocked?'status-earned':'status-want'}">${unlocked ? '✦ Collected' : 'Not yet collected'}</p>
         <p class="bookmark-detail-requirement">${unlocked ? `Earned ${esc(formatDateTime(unlock.unlockedAt))}` : esc(requirement)}</p>
-        ${!unlocked && img ? '<p class="bookmark-detail-ready">Artwork selected · Reveals when collected</p>' : ''}
+        ${!unlocked && img ? '<p class="bookmark-detail-ready">Artwork preview · Unlocks in full color when collected</p>' : ''}
       </div>
     </div>
     ${bookLinks}
