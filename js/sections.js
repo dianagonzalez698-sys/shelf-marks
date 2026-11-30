@@ -856,8 +856,8 @@ export const SECTION_TYPES = {
       const q = focusQuarter(year);
       const quarter = quarterProgress(q);
       const nf = nonfictionProgress();
-      const row = ({ label, stat, of, pct, left, right, tone, done }) => `
-        <div class="measure">
+      const row = ({ label, stat, of, pct, left, right, tone, done, href }) => `
+        <a class="measure measure-link" href="${attr(href)}">
           <div class="measure-head">
             <p class="ed-kicker">${esc(label)}</p>
             <span class="measure-pct${pct > 100 ? ' over' : ''}">${pct}%</span>
@@ -865,7 +865,7 @@ export const SECTION_TYPES = {
           <p class="measure-stat"><b>${esc(stat)}</b> <span>${esc(of)}</span></p>
           ${progressBar(pct, { tone, done })}
           <div class="measure-foot"><span>${esc(left)}</span><span>${esc(right)}</span></div>
-        </div>`;
+        </a>`;
       return sectionShell(sec, `
         <div class="ed-head ed-head-split">
           <div>${kicker(sec.kicker)}${headline(sec.title)}
@@ -876,15 +876,15 @@ export const SECTION_TYPES = {
           ${row({ label: `${year} reading challenge`, stat: annual.read, of: `of ${annual.goal} books`,
             pct: annual.pct, left: daysLeftLabel(annual.period),
             right: annual.pct > 100 ? `${annual.read - annual.goal} past goal` : `${annual.remaining} to go`,
-            tone: 'apricot', done: annual.pct >= 100 })}
+            href:'#/goal/annual', tone: 'apricot', done: annual.pct >= 100 })}
           ${row({ label: q.label, stat: quarter.read, of: `of ${quarter.goal} books`,
             pct: quarter.pct, left: daysLeftLabel(q),
             right: quarter.pct > 100 ? `${quarter.read - quarter.goal} past goal` : `${quarter.remaining} to go`,
-            tone: 'blue', done: quarter.pct >= 100 })}
+            href:'#/goal/quarter?quarter='+q.key, tone: 'blue', done: quarter.pct >= 100 })}
           ${row({ label: 'Nonfiction', stat: `${nf.actualPct}%`, of: `of ${nf.total || 'nothing'} read`,
             pct: nf.pct, left: nf.total ? `${nf.nonfiction} of ${nf.total} books · goal ${nf.targetPct}%` : 'No books logged yet',
             right: nf.total ? (nf.onTrack ? 'on track' : `${nf.needed} more to catch up`) : '',
-            tone: 'gold', done: nf.onTrack && nf.total > 0 })}
+            href:'#/goal/nonfiction', tone: 'gold', done: nf.onTrack && nf.total > 0 })}
         </div>`);
     },
   },
