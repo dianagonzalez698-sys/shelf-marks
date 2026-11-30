@@ -4,7 +4,7 @@
 
 import * as store from './store.js';
 import { PRESET_CHALLENGES, DEFAULT_SETTINGS } from './config.js';
-import { earnedBookmarks, bookmarkCatalog } from './rules.js?v=152';
+import { earnedBookmarks, bookmarkCatalog, evaluate } from './rules.js?v=152';
 import { quarters, inPeriod, yearPeriod } from './periods.js';
 
 export const state = {
@@ -279,6 +279,7 @@ export async function saveSettings(patch) {
   next.quarterGoals = { ...state.settings.quarterGoals, ...(patch.quarterGoals || {}) };
   await store.put('settings', next);
   state.settings = next;
+  await syncUnlocks();
   emitChange();
   return next;
 }
@@ -342,7 +343,7 @@ export function unlockMap() {
  */
 export async function syncUnlocks() {
   const challenges = allChallenges();
-  const earned = earnedBookmarks(challenges, state.books);
+  const earned = earnedWithGrand();
   const have = unlockMap();
   const fresh = [];
   const repaired = [];
@@ -374,7 +375,7 @@ export async function syncUnlocks() {
 
 // Drop unlock records that the current books no longer justify.
 export async function pruneUnlocks() {
-  const earned = earnedBookmarks(allChallenges(), state.books);
+  const earned = earnedWithGrand();
   const stale = state.unlocks.filter((u) => !earned.has(u.id));
   for (const u of stale) {
     await store.remove('unlocks', u.id);
@@ -459,8 +460,35 @@ export function nonfictionProgress() {
   };
 }
 
+// Grand achievements are a separate collection, never a challenge that can count itself.
+export function grandAchievements() {
+  const year = Number(state.settings.year);
+  const books = booksInPeriod(yearPeriod(year));
+  const annual = annualProgress();
+  const qs = allQuarterProgress();
+  const nf = nonfictionProgress();
+  const challenges = allChallenges().filter(c => Number(c.window?.year || year) === year);
+  const results = challenges.map(c => evaluate(c, state.books));
+  const complete = results.filter(r => r.complete).length;
+  const quarterCount = qs.filter(q => q.goal > 0 && q.read >= q.goal).length;
+  const group = 'grand-achievements-' + year;
+  const make = (key,title,requirement,done) => ({id:group+'-'+key,challengeId:group,challengeName:'Grand Achievements',title,requirement,done,bonus:true,periodKey:key});
+  return [
+    make('finale','The Grand Finale',`Complete every reading challenge in ${year}. ${complete} of ${results.length} complete.`,results.length > 0 && complete === results.length),
+    make('annual','The Great Eighty',`Reach your annual goal of ${annual.goal} books. ${annual.read} read.`,annual.goal > 0 && annual.read >= annual.goal),
+    make('quarters','All Four Seasons',`Meet all four quarterly reading goals. ${quarterCount} of 4 complete.`,quarterCount === 4),
+    make('nonfiction','A Curious Mind',`Finish the year at or above ${nf.targetPct}% nonfiction after reaching your annual goal. ${nf.actualPct}% so far.`,annual.goal > 0 && annual.read >= annual.goal && nf.targetPct > 0 && books.length > 0 && nf.nonfiction * 100 >= nf.targetPct * books.length),
+  ];
+}
+function earnedWithGrand() {
+  const out = earnedBookmarks(allChallenges(),state.books);
+  for (const a of grandAchievements()) if(a.done) out.set(a.id,{challengeId:a.challengeId,periodKey:a.periodKey,bookIds:[]});
+  return out;
+}
+
 export function bookmarkStats() {
   const catalog = bookmarkCatalog(allChallenges());
+  for (const a of grandAchievements()) catalog.set(a.id,a);
   const have = unlockMap();
   let collected = 0;
   catalog.forEach((_, id) => { if (have.has(id)) collected += 1; });
