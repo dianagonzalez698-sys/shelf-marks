@@ -7306,3 +7306,6 @@ body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!im
 #app .reading-goal-detail .reading-goal-reward { display:inline-block; margin:24px 0; color:#A17AB8; font:400 1.1rem var(--f-body); }
 #app .reading-goal-detail .ed-subtitle { margin:12px 0; }
 #app .reading-goal-quarter .measure { padding:12px 0; border-bottom:1px solid var(--c-rule); }
+
+/* Qualifying books anchor clears sticky navigation. */
+#app .ed-challengeEligible { scroll-margin-top:calc(var(--h-masthead, 80px) + 24px); }
