@@ -527,7 +527,7 @@ export function render() {
     const editBtn = document.getElementById('edit-page');
     if (editBtn) {
       const pageId = view.editPage || (simpleDesign ? `simple:${path}` : null);
-      editBtn.hidden = !pageId && !document.body.classList.contains('is-editing');
+      editBtn.hidden = !pageId && !app.querySelector('.book-archive-minimal .book-design-source') && !document.body.classList.contains('is-editing');
       setEditPageId(pageId, { simple: simpleDesign });
     }
     highlightTab(view.tab);
@@ -548,7 +548,7 @@ export function render() {
     refreshEditLayer();
     fitEditorialTitles();
     if (path === previousPath) window.scrollTo(0, previousScrollY);
-    if (query.design === '1' && path !== previousPath && view.editPage
+    if (query.design === '1' && path !== previousPath && (view.editPage || app.querySelector('.book-archive-minimal .book-design-source'))
       && !document.body.classList.contains('is-public')) startEditing();
   } finally {
     rendering = false;
