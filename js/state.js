@@ -75,6 +75,14 @@ export async function load() {
     await store.put('books',repaired);
     state.books=state.books.map(b=>b.id===repaired.id?repaired:b);
   }
+  // Owner reported this specific completed reading was a re-read.
+  // Repair only that dated record, once; preserve later explicit edits.
+  const ackroyd = state.books.find(b => b.id === 'bk_mx2nqbx1_1ca70fc845bc' && b.status === 'read' && b.dateFinished === '2027-04-01' && !b.isReread && !b.rereadClassificationRepaired);
+  if (ackroyd) {
+    const repaired = {...ackroyd,isReread:true,rereadClassificationRepaired:true,updatedAt:nowISO()};
+    await store.put('books',repaired);
+    state.books = state.books.map(b=>b.id===repaired.id?repaired:b);
+  }
   await syncUnlocks();
   emitChange();
 }
