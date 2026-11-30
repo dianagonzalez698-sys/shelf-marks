@@ -7291,3 +7291,8 @@ body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!im
 #app .grand-achievement-section { max-width:var(--w-content); margin:1.5rem auto 0; padding:1.5rem clamp(20px,5vw,70px) 2rem; border-bottom:1px solid var(--c-rule); }
 #app .grand-achievement-section .bm-grid { margin-top:1.5rem; }
 #app .grand-achievement-section .ed-meta { color:#567BBE; }
+
+/* Build 198 — consistent bookmark dimensions throughout the archive. Fixed tracks prevent small collections from expanding their artwork. */
+#app :is(.ed-archive .arc-collection-grid,.grand-achievement-section) .bm-grid { grid-auto-columns:60px; grid-template-columns:none; justify-content:start; gap:10px; }
+#app :is(.ed-archive .arc-collection-grid,.grand-achievement-section) .bm-grid > .bm { width:60px; min-width:60px; max-width:60px; align-self:start; }
+@media(max-width:600px){ #app :is(.ed-archive .arc-collection-grid,.grand-achievement-section) .bm-grid { gap:8px; } }
