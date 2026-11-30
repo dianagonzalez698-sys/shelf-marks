@@ -7171,3 +7171,9 @@ body .reading-status.status-dnf { color:var(--status-dnf)!important; }
 #app :is(.lit-arch-flourish,.book-empty-ornament,.book-archive-ornament,.lit-empty-writing .lit-flourish,.lit-optional-empty>span,.word-cabinet-number span,.word-cabinet-empty>span,.book-archive-page-marker span:last-child) { color:var(--divider-ornament); background:transparent; }
 #app .ornament svg { color:var(--divider-ornament); fill:currentColor; }
 #app .ornament-symbol { color:var(--divider-ornament); font:400 1.35rem/1 var(--f-body); background:transparent; }
+
+/* Popup thumbnails use the same artwork and locked state as the collection. */
+#app .bookmark-detail-visual,.bookmark-popout .bookmark-detail-visual { background:transparent; border:0; height:auto; align-self:start; }
+.bookmark-popout .bookmark-detail-visual .bm-art { padding-top:0; width:100%; }
+.bookmark-popout .bookmark-detail-visual .bm-cord { display:none; }
+.bookmark-popout .bookmark-detail-visual .bm-body-wrap { aspect-ratio:1 / var(--bm-ratio); }

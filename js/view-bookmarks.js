@@ -228,7 +228,7 @@ export function openBookmark(id, anchor = null) {
     <button class="bookmark-popout-close" type="button" aria-label="Close bookmark details">×</button>
     <div class="bookmark-detail">
       <div class="bookmark-detail-visual${unlocked ? '' : ' is-waiting'}">
-        ${img ? `<img src="${attr(img.dataUrl)}" alt="Bookmark artwork selected for ${attr(meta ? meta.title : id)}">` : '<span class="bookmark-detail-empty" aria-hidden="true">✧</span>'}
+        ${markVisual(id, { unlocked, bonus: !!meta?.bonus, dataUrl: img?.dataUrl || null })}
       </div>
       <div class="bookmark-detail-copy">
         <p class="bookmark-detail-collection">${esc(challenge ? challenge.name : 'Reading collection')}</p>
