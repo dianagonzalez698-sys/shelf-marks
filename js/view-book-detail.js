@@ -25,8 +25,7 @@ export function bookDetailView({ id } = {}) {
   const matchingChallenges = allChallenges()
     .map(challenge => ({ challenge, status: eligibility(book, challenge) }))
     .filter(item => item.status === 'matched' || item.status === 'picked');
-  const readingDates = [book.dateStarted && `Started ${formatDate(book.dateStarted)}`,
-    book.dateFinished && `Finished ${formatDate(book.dateFinished)}`].filter(Boolean);
+  const earnedCount = new Set(state.unlocks.filter(u => u.bookId === book.id || u.bookIds?.includes(book.id)).map(u => u.id)).size;
   const hasWriting = !!(book.review || book.favoriteQuote || book.notes || book.journalArtworkId || (book.journalDecorations || []).length);
   let libraryReturn = '#/books';
   try {
@@ -36,34 +35,28 @@ export function bookDetailView({ id } = {}) {
 
   return {
     title: book.title, tab: 'books', editorial: true, back: true, live: false,
-    html: `<article class="book-archive-page${hasWriting ? '' : ' is-unwritten'}">
+    html: `<article class="book-archive-page book-archive-minimal${hasWriting ? '' : ' is-unwritten'}">
       ${bookDecorMarkup(book)}
       <div class="book-archive-nav"><a href="${attr(libraryReturn)}">← Back to the Library</a></div>
 
       <header class="book-archive-hero">
-        <div class="book-archive-cover"><div class="book-archive-cover-art">${coverImg(book, { big: true })}</div><p class="book-archive-cover-caption">A BOOK FROM MY SHELVES <span>✦</span></p></div>
+        <div class="book-archive-cover"><div class="book-archive-cover-art">${coverImg(book, { big: true })}</div></div>
         <div class="book-archive-intro">
-          <p class="lit-overline">AN ENTRY FROM MY PERSONAL LIBRARY <span>✦</span> <span class="reading-status status-${attr(status)}">${esc(STATUS[status] || 'On my shelf')}</span></p>${bookEarned(book.id) ? '<p class="reading-status status-earned book-earned-label">✦ Bookmark earned</p>' : ''}
           <h1>${esc(book.title)}</h1>
           <p class="book-archive-author">by ${esc(book.author || 'Unknown author')}</p>
-          ${book.rating ? `<p class="book-archive-rating" aria-label="My rating ${book.rating} out of 5 stars">${'★'.repeat(Math.max(1,Math.min(5,Number(book.rating))))}${'☆'.repeat(5-Math.max(1,Math.min(5,Number(book.rating))))}<span>My rating</span></p>` : ''}
-          ${readingDates.length ? `<p class="book-archive-dates">${readingDates.map(esc).join(' <span>·</span> ')}</p>` : ''}
+          <p class="book-archive-dates reading-status status-${attr(status)}">${esc(status === 'read' && book.dateFinished ? 'Finished ' + formatDate(book.dateFinished) : STATUS[status] || 'On my shelf')}</p>
           <div class="book-archive-facts">
-            ${book.firstPublishYear ? `<span>First published ${esc(book.firstPublishYear)}</span>` : ''}
-            ${book.pages ? `<span>${esc(book.pages)} pages</span>` : ''}
-            ${book.format ? `<span>${esc(book.format)}</span>` : ''}
-            ${book.series ? `<span>${esc(book.series)}</span>` : ''}
+            ${[book.firstPublishYear, book.pages ? book.pages + ' pages' : '', book.genre || book.format, book.series].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join(' <span aria-hidden="true">·</span> ')}
           </div>
-          <div class="book-archive-ornamental-rule" aria-hidden="true"><span>❦</span></div>
-          <div class="book-archive-next-step">
-            <p>${hasWriting ? 'Your words and artwork live together on this page.' : status === 'want' ? 'On your to-read shelf. Start collecting thoughts whenever you’re ready.' : 'This is your space for thoughts, passages, and artwork.'}</p>
-            <button class="book-archive-primary" type="button" id="book-journal-toggle" aria-expanded="false">${hasWriting ? '✎ Edit my journal' : '✎ Write in my journal'}</button>
-            ${hasWriting ? '<a class="book-archive-jump" href="#book-journal">Read my notes ↓</a>' : ''}
-            ${bookDecorMarkup(book, 'toolbar')}
-          </div>
+          ${earnedCount ? `<p class="reading-status status-earned book-earned-label">✦ ${earnedCount} bookmark${earnedCount === 1 ? '' : 's'} earned</p>` : ''}
+          ${book.rating ? `<p class="book-archive-rating" aria-label="My rating ${book.rating} out of 5 stars">${'★'.repeat(Math.max(1,Math.min(5,Number(book.rating))))}${'☆'.repeat(5-Math.max(1,Math.min(5,Number(book.rating))))}<span>My rating</span></p>` : ''}
         </div>
       </header>
-      ${document.body.classList.contains('is-public') ? '' : `<div class="book-archive-edit-footer"><a class="book-archive-edit" href="#/book/${encodeURIComponent(book.id)}/edit">Edit book details ↗︎</a></div>`}
+      ${document.body.classList.contains('is-public') ? '' : `<div class="book-archive-next-step book-archive-actions">
+        <button class="book-archive-primary" type="button" id="book-journal-toggle" aria-expanded="false">${hasWriting ? '✎ Edit my journal' : '✎ Write in my journal'}</button>
+        ${bookDecorMarkup(book, 'toolbar')}
+        <a class="book-archive-edit" href="#/book/${encodeURIComponent(book.id)}/edit">Edit details ↗</a>
+      </div>`}
       <div class="book-archive-body">
         <main class="book-archive-writing" id="book-journal">
           <div class="book-archive-page-marker" aria-hidden="true"><span>NOTES FROM THE READING DESK</span><span>✧ &nbsp; ✧ &nbsp; ✧</span></div>
