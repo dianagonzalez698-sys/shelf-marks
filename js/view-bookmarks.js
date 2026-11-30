@@ -235,7 +235,7 @@ export function openBookmark(id, anchor = null) {
         <h2>${esc(meta ? meta.title : id)}</h2>
         <p class="bookmark-detail-status reading-status ${unlocked?'status-earned':'status-want'}">${unlocked ? '✦ Collected' : 'Not yet collected'}</p>
         <p class="bookmark-detail-requirement">${unlocked ? `Earned ${esc(formatDateTime(unlock.unlockedAt))}` : esc(requirement)}</p>
-        ${!unlocked && img ? '<p class="bookmark-detail-ready">Artwork preview · Unlocks in full color when collected</p>' : ''}
+        ${!unlocked && img ? '<p class="bookmark-detail-ready">Artwork preview</p>' : ''}
       </div>
     </div>
     ${bookLinks}
