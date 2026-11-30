@@ -19,7 +19,7 @@ import * as layout from './layout.js';
 import * as assets from './assets.js';
 import { openMediaEditor } from './view-layout.js';
 import { searchBooks, debounce } from './openlibrary.js';
-import { openBookmark } from './view-bookmarks.js?v=200';
+import { openBookmark } from './view-bookmarks.js?v=201';
 
 /* ----------------------------------------------------------------- list ---- */
 
@@ -127,7 +127,9 @@ export function challengeDetailView(params) {
   // what the Layouts editor lists is exactly what renders. The page passes the
   // challenge in as context; the sections draw themselves from it.
   const ctx = { challenge, result: r, have };
-  const spread = renderSections(layout.get(challengePageId(challenge.id)), ctx);
+  const sections = layout.get(challengePageId(challenge.id));
+  const needsEligible = params.query?.focus === 'eligible' && !sections.some(sec => sec.type === 'challengeEligible' && sec.visible !== false);
+  const spread = renderSections(sections, ctx) + (needsEligible ? renderSection({ id:'eligible-link-fallback', type:'challengeEligible', visible:true, title:'Eligible Books', kicker:'What counts', showOutside:true }, ctx) : '');
 
   return {
     title: challenge.name,
@@ -156,8 +158,10 @@ export function challengeDetailView(params) {
         const key = `${challenge.id}:eligible`;
         if (focusedFor !== key) {
           focusedFor = key;
-          const target = root.querySelector('.ed-challengeEligible') || root.querySelector('.ed-challengeRecord');
-          if (target) setTimeout(() => target.scrollIntoView({ block: 'start' }), 60);
+          requestAnimationFrame(() => {
+            const target = root.querySelector('[data-qualifying-books]') || root.querySelector('.ed-challengeEligible');
+            if (target) target.scrollIntoView({block:'start',behavior:'auto'});
+          });
         }
       } else {
         focusedFor = null;
