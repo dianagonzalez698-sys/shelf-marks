@@ -7309,3 +7309,16 @@ body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!im
 
 /* Qualifying books anchor clears sticky navigation. */
 #app .ed-challengeEligible { scroll-margin-top:calc(var(--h-masthead, 80px) + 24px); }
+
+/* Build 204 — compact layered collages; preserve saved picture ratios, offsets and rotations. */
+@media(min-width:760px){
+  #app .ed-collage .collage { width:min(100%,680px); margin-inline:auto; }
+  #app .ed-collage .collage-short { min-height:clamp(230px,30vw,320px); }
+  #app .ed-collage .collage-tall { min-height:clamp(290px,38vw,420px); }
+  #app .ed-collage .collage-taller { min-height:clamp(350px,46vw,500px); }
+  #app .ed-collage .collage .marginalia { font-size:clamp(1rem,2vw,1.65rem); }
+}
+@media(max-width:759px){
+  #app .ed-collage .collage { gap:1rem; }
+  #app .ed-collage .collage-item { width:min(78%,250px); }
+}
