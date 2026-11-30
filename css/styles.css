@@ -7220,3 +7220,27 @@ body .reading-status.status-dnf { color:var(--status-dnf)!important; }
 #app .book-archive-minimal .book-archive-actions .book-decor-toolbar { padding:0; border:0; }
 #app .book-archive-minimal .book-archive-body { padding-top:clamp(20px,2.5vw,30px); }
 @media(max-width:480px){#app .book-archive-minimal .book-archive-hero { grid-template-columns:100px minmax(0,1fr); gap:14px; padding-bottom:26px; } #app .book-archive-minimal .book-archive-intro h1 { font-size:1.55rem; } #app .book-archive-minimal .book-archive-author { font-size:1.13rem; } #app .book-archive-minimal :is(.book-archive-dates,.book-archive-facts,.book-earned-label) { font-size:1.02rem; } #app .book-archive-minimal .book-archive-actions :is(.book-archive-primary,#book-decor-toggle,.book-archive-edit) { font-size:.98rem; }}
+
+/* Build 187 — book artwork lives in the existing Design Mode inspector. */
+#app .book-archive-minimal .book-archive-actions { grid-template-columns:1fr 1fr; }
+#app .book-archive-minimal .book-archive-actions .book-archive-edit { grid-column:2; }
+#app .book-archive-minimal .book-archive-intro h1 { font-size:clamp(1.65rem,3vw,2.33rem); }
+#app .book-archive-minimal .book-archive-author { font-size:1.27rem; }
+#app .book-archive-minimal .book-archive-dates { font-size:1.1rem; }
+#app .book-archive-minimal :is(.book-archive-facts,.book-earned-label) { font-size:1.04rem; }
+#app .book-archive-minimal .book-archive-actions :is(.book-archive-primary,.book-archive-edit) { font-size:1.03rem; }
+.book-design-source[hidden],#canvas-panel #book-decor-toggle[hidden],#canvas-panel .book-decor-tools[hidden],#canvas-panel .book-decor-selected-tools[hidden] { display:none!important; }
+#canvas-panel .book-decor-toolbar { margin:0; padding:0; border:0; }
+#canvas-panel .book-decor-tools { display:grid; gap:12px; padding:0; margin:12px 0 0; border:0; background:transparent; }
+#canvas-panel .book-decor-add-row,#canvas-panel .book-decor-selected-tools,#canvas-panel .book-design-layers { display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; gap:8px; }
+#canvas-panel .book-decor-tools :is(label,button,select,p,span,strong),#canvas-panel .book-design-layers { font:400 13px/1.4 system-ui,sans-serif; text-transform:none; letter-spacing:normal; }
+#canvas-panel .book-decor-tools select { max-width:none; margin:0; }
+#canvas-panel .book-decor-tools .btn { min-height:34px; padding:7px 9px; margin:0; text-align:left; }
+#canvas-panel .book-design-layers { border-top:1px solid var(--c-rule); padding-top:12px; }
+#canvas-panel .book-design-layers button[aria-pressed=true] { border-color:var(--c-accent); color:var(--c-accent); }
+#canvas-panel .book-decor-tools p { color:var(--c-ink-soft); font-size:12px; }
+body.canvas-editing :is(#canvas-panel,#canvas-toolbar) { font-family:system-ui,sans-serif; }
+body.canvas-editing :is(#canvas-panel,#canvas-toolbar) :is(button,label,select,summary,.canvas-panel-head,.canvas-toolbar-title,.canvas-save-state,.canvas-panel-hint) { font-family:system-ui,sans-serif!important; letter-spacing:normal; text-transform:none; }
+body.canvas-editing #canvas-panel h3 { font-family:system-ui,sans-serif; font-size:16px; }
+/* Keep actual editable text and font previews in their selected typefaces. */
+@media(max-width:480px){#app .book-archive-minimal .book-archive-intro h1 { font-size:1.5rem; } #app .book-archive-minimal .book-archive-author { font-size:1.1rem; } #app .book-archive-minimal :is(.book-archive-facts,.book-earned-label,.book-archive-dates) { font-size:1rem; }}
