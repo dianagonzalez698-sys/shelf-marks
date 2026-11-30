@@ -262,6 +262,9 @@ export function bookFormView(params = {}) {
             </div>
             ${guessed ? `<p class="hint">Pre-selected from the catalog; change if needed.</p>` : ''}
           </div>
+          <div class="field"><span class="field-label">Reading classifications</span>
+            ${[['isClassic','Classic'],['isReread','Re-read'],['isTbr','From my physical TBR']].map(([key,label])=>`<label class="switch-row"><input type="checkbox" data-reading-flag="${key}" ${draft[key]?'checked':''}><span class="switch-text">${label}</span></label>`).join('')}
+          </div>
           <div class="book-challenge-list" id="book-challenge-list">
             <p class="field-label">My reading challenges <span class="muted">(${activeChallenges.length})</span></p>
             <p class="hint">Select the challenges this book belongs to. Matching rules are preselected; you can adjust any of them.</p>
@@ -360,9 +363,9 @@ export function bookFormView(params = {}) {
           format,
           // Legacy classification flags stay intact; challenge selections
           // are managed through the unified, dynamic challenge checklist.
-          isClassic: !!draft.isClassic,
-          isReread: !!draft.isReread,
-          isTbr: !!draft.isTbr,
+          isClassic: !!root.querySelector('[data-reading-flag="isClassic"]')?.checked,
+          isReread: !!root.querySelector('[data-reading-flag="isReread"]')?.checked,
+          isTbr: !!root.querySelector('[data-reading-flag="isTbr"]')?.checked,
           firstPublishYear: year || null,
           series: root.querySelector('#f-series')?.value.trim() || '',
           tags: [...tags],
@@ -388,6 +391,7 @@ export function bookFormView(params = {}) {
         root.querySelector(field)?.addEventListener('input', challengePreview);
         root.querySelector(field)?.addEventListener('change', challengePreview);
       }
+      root.querySelectorAll('[data-reading-flag]').forEach(box => box.addEventListener('change', challengePreview));
       challengePreview();
 
       /* format segmented control */
@@ -556,9 +560,9 @@ export function bookFormView(params = {}) {
           dateFinished: readingStatus.value === 'read' ? dateFinished : '',
           dateStarted: started && isValidISO(started) ? started : null,
           format,
-          isClassic: !!draft.isClassic,
-          isReread: !!draft.isReread,
-          isTbr: !!draft.isTbr,
+          isClassic: !!root.querySelector('[data-reading-flag="isClassic"]')?.checked,
+          isReread: !!root.querySelector('[data-reading-flag="isReread"]')?.checked,
+          isTbr: !!root.querySelector('[data-reading-flag="isTbr"]')?.checked,
           series: seriesInput.value.trim() || null,
           tags: [...tags],
           shelves: [...root.querySelectorAll('[data-personal-shelf]:checked')].map(el=>el.value),
