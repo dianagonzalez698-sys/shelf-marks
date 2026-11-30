@@ -54,9 +54,9 @@ export function bookDetailView({ id } = {}) {
       </header>
       ${document.body.classList.contains('is-public') ? '' : `<div class="book-archive-next-step book-archive-actions">
         <button class="book-archive-primary" type="button" id="book-journal-toggle" aria-expanded="false">${hasWriting ? '✎ Edit my journal' : '✎ Write in my journal'}</button>
-        ${bookDecorMarkup(book, 'toolbar')}
         <a class="book-archive-edit" href="#/book/${encodeURIComponent(book.id)}/edit">Edit details ↗</a>
       </div>`}
+      ${document.body.classList.contains('is-public') ? '' : `<div class="book-design-source" hidden>${bookDecorMarkup(book, 'toolbar')}</div>`}
       <div class="book-archive-body">
         <main class="book-archive-writing" id="book-journal">
           <div class="book-archive-page-marker" aria-hidden="true"><span>NOTES FROM THE READING DESK</span><span>✧ &nbsp; ✧ &nbsp; ✧</span></div>
@@ -106,7 +106,7 @@ export function bookDetailView({ id } = {}) {
     </article>`,
     onMount(root) {
       if (document.body.classList.contains('is-public')) return;
-      mountBookDecor(root, book);
+      mountBookDecor(root, book, { designOnly: true });
       const form = root.querySelector('#book-inline-journal');
       const reading = root.querySelector('#book-journal-reading');
       const toggle = root.querySelector('#book-journal-toggle');
