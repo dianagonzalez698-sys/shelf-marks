@@ -7166,3 +7166,8 @@ body .reading-status.status-dnf { color:var(--status-dnf)!important; }
 #app .book-archive-ornamental-rule span { background:transparent; font:400 1.35rem/1 var(--f-body); }
 #app .ornament { background:transparent; }
 #app .ornament svg { fill:var(--divider-ornament); background:transparent; opacity:1; }
+
+/* Apply the approved ornament treatment to independent editorial templates too. */
+#app :is(.lit-arch-flourish,.book-empty-ornament,.book-archive-ornament,.lit-empty-writing .lit-flourish,.lit-optional-empty>span,.word-cabinet-number span,.word-cabinet-empty>span,.book-archive-page-marker span:last-child) { color:var(--divider-ornament); background:transparent; }
+#app .ornament svg { color:var(--divider-ornament); fill:currentColor; }
+#app .ornament-symbol { color:var(--divider-ornament); font:400 1.35rem/1 var(--f-body); background:transparent; }

@@ -815,7 +815,7 @@ export const SECTION_TYPES = {
             ? `<div class="lacework lacework-${mode}" aria-hidden="true"></div>`
             : `<div class="ornament" aria-hidden="true">
                <span class="ornament-line"></span>
-               <svg viewBox="0 0 48 48"><path d="M24 7.5c1.3 9.2 3.1 11 12.3 12.3C27.1 21.1 25.3 22.9 24 32.1c-1.3-9.2-3.1-11-12.3-12.3C20.9 18.5 22.7 16.7 24 7.5z"/></svg>
+               <span class="ornament-symbol">❧</span>
                <span class="ornament-line"></span>
              </div>`;
       return sectionShell(sec, `${body}${sec.note ? `<p class="marginalia center" data-edit="note">${rich(sec.note)}</p>` : ''}`);
