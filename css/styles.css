@@ -7255,7 +7255,7 @@ body.canvas-editing #canvas-panel h3 { font-family:system-ui,sans-serif; font-si
 @media(max-width:480px){#app .book-archive-minimal .book-archive-actions #book-journal-toggle,#app .book-archive-minimal .book-archive-actions a.book-archive-edit {font-size:1.15rem !important;}}
 
 /* Build 190 — approved Hydrangea Blue navigation only. */
-:root { --nav-highlight:#7C8FC5; --nav-hover-bg:#ECEEF8; }
+:root { --nav-highlight:#567BBE; --nav-hover-bg:#E5ECFA; }
 body .masthead-link:hover,
 body .masthead-link:focus-visible,
 body .masthead-menu:hover > .masthead-link,
