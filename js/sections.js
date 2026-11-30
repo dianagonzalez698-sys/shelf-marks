@@ -143,7 +143,7 @@ function periodTick(p, have) {
     <span class="tick-body">
       <span class="row-between">
         <span class="tick-title">${esc(p.label)}</span>
-        <span class="tag tag-plain nowrap">${p.count} of ${p.target == null ? '—' : p.target}</span>
+        <span class="tag tag-plain nowrap"><span class="reading-progress-value">${p.count}</span> of ${p.target == null ? '—' : p.target}</span>
       </span>
       ${books}
       ${p.bookmarkId ? `<span class="tick-note reading-status ${unlocked?'status-earned':'status-want'}">${unlocked ? 'Bookmark collected' : 'Bookmark still locked'}</span>` : ''}
