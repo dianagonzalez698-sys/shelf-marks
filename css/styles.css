@@ -7253,3 +7253,20 @@ body.canvas-editing #canvas-panel h3 { font-family:system-ui,sans-serif; font-si
 #app .book-archive-minimal .book-archive-actions #book-journal-toggle,
 #app .book-archive-minimal .book-archive-actions a.book-archive-edit { font-family:'Paper Cake Caps',serif !important; font-size:1.35rem !important; font-weight:400 !important; font-style:normal !important; letter-spacing:.025em !important; }
 @media(max-width:480px){#app .book-archive-minimal .book-archive-actions #book-journal-toggle,#app .book-archive-minimal .book-archive-actions a.book-archive-edit {font-size:1.15rem !important;}}
+
+/* Build 190 — approved Hydrangea Blue navigation only. */
+:root { --nav-highlight:#7C8FC5; --nav-hover-bg:#ECEEF8; }
+body .masthead-link:hover,
+body .masthead-link:focus-visible,
+body .masthead-menu:hover > .masthead-link,
+body .masthead-menu:focus-within > .masthead-link,
+body .masthead-menu.is-open > .masthead-link,
+body .masthead-link[aria-current="page"] { color:var(--nav-highlight)!important; }
+body .masthead-link[aria-current="page"] { border-bottom-color:var(--nav-highlight)!important; }
+body .masthead-dropdown a:hover,
+body .masthead-dropdown a:focus-visible,
+body .masthead-dropdown a[aria-current="page"] { color:var(--nav-highlight)!important; background:var(--nav-hover-bg)!important; }
+body .tabbar .tab:hover,
+body .tabbar .tab:focus-visible,
+body .tabbar .tab[aria-current="page"],
+body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!important; }
