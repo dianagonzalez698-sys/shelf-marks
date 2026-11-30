@@ -7277,3 +7277,8 @@ body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!im
 
 /* Build 193 — unify reading progress fills with botanical green. */
 #app :is(.bar .bar-fill,.lit-optional-progress-bar span) { background:#739D5F!important; }
+
+/* Build 194 — a preview of the reward, only inside the locked bookmark popout. */
+.bookmark-popout .bookmark-detail-visual.has-preview .bm-body-wrap { position:relative; overflow:hidden; }
+.bookmark-popout .bookmark-detail-visual.has-preview .bm-photo { filter:grayscale(.7) saturate(.7); }
+.bookmark-popout .bookmark-detail-visual.has-preview .bm-body-wrap::after { content:''; position:absolute; inset:0; background:rgba(115,115,115,.25); pointer-events:none; }
