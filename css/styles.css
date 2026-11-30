@@ -7101,5 +7101,6 @@ body.canvas-editing .collection-open-arrow:hover { background:color-mix(in srgb,
 .lit-optional-progress-bar span { background:var(--progress-fill,#B2BC70); }
 
 .bookmark-qualifying-books { border-top:1px solid var(--c-rule); padding:.65rem 0; display:grid; gap:.35rem; max-height:160px; overflow:auto; }
-.bookmark-qualifying-books a { color:var(--c-accent); font-family:var(--f-body); text-decoration:underline; }
+.bookmark-qualifying-books a { color:#747D50; font:400 .85rem/1.4 var(--f-body); text-decoration:underline; text-underline-offset:3px; }
+.bookmark-qualifying-books a:hover { color:#53623D; }
 .ed-challengeEligible,.ed-challengeRecord { scroll-margin-top:120px; }
