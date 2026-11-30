@@ -7104,3 +7104,23 @@ body.canvas-editing .collection-open-arrow:hover { background:color-mix(in srgb,
 .bookmark-qualifying-books a { color:#747D50; font:400 .85rem/1.4 var(--f-body); text-decoration:underline; text-underline-offset:3px; }
 .bookmark-qualifying-books a:hover { color:#53623D; }
 .ed-challengeEligible,.ed-challengeRecord { scroll-margin-top:120px; }
+
+/* Compact editorial rhythm: preserve hero and decorative seam geometry. */
+#app .ed:not(.ed-hero):not(.ed-challengeHero):not(.ed-archFeature):not(.shape-arch):not(.has-curtain):not(.has-trim):not(.has-trim-bottom):not(.has-edge):not(.sp-tight):not(.sp-loose):not(.sp-flush) { padding-block:clamp(20px,2.5vw,34px); }
+#app .ed-head { margin-bottom:1.15rem; }
+#app .literary-shelf, #app .literary-notebook, #app .word-cabinet { padding-top:clamp(18px,2.7vw,36px); }
+#app .lit-cabinet-grid { padding-bottom:38px; }
+#app .word-cabinet-head { margin-bottom:24px; }
+#app .lit-shelf-count { margin-top:16px; margin-bottom:12px; }
+#app .book-archive-page { padding-top:clamp(14px,1.8vw,24px); }
+#app .book-archive-nav { border:0; padding:0; margin:0 0 10px; justify-content:flex-start; }
+#app .book-archive-nav a { font-size:.8rem; }
+#app .book-archive-hero { padding-block:12px 24px; row-gap:20px; }
+#app .book-archive-hero::after { margin-bottom:-35px; }
+#app .book-archive-cover { margin-top:6px; }
+#app .book-archive-intro { padding-top:12px; }
+#app .book-archive-edit-footer { display:flex; justify-content:flex-end; margin-top:16px; }
+#app .book-archive-edit-footer a { color:var(--c-accent); font:400 .83rem/1.4 var(--f-ui); border-bottom:1px solid var(--c-rule-strong); text-decoration:none; padding:4px 0; }
+#app .book-archive-body { padding-top:clamp(24px,3.5vw,48px); }
+#app .book-archive-page-marker { margin-bottom:24px; }
+@media(max-width:740px){#app .book-archive-hero { row-gap:16px; } #app .book-archive-intro { padding-top:0; }}

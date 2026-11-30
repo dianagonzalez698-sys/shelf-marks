@@ -38,8 +38,7 @@ export function bookDetailView({ id } = {}) {
     title: book.title, tab: 'books', editorial: true, back: true, live: false,
     html: `<article class="book-archive-page${hasWriting ? '' : ' is-unwritten'}">
       ${bookDecorMarkup(book)}
-      <div class="book-archive-nav"><a href="${attr(libraryReturn)}">← Back to the Library</a>
-        <a class="book-archive-edit" href="#/book/${encodeURIComponent(book.id)}/edit">Edit book details ↗</a></div>
+      <div class="book-archive-nav"><a href="${attr(libraryReturn)}">← Back to the Library</a></div>
 
       <header class="book-archive-hero">
         <div class="book-archive-cover"><div class="book-archive-cover-art">${coverImg(book, { big: true })}</div><p class="book-archive-cover-caption">A BOOK FROM MY SHELVES <span>✦</span></p></div>
@@ -64,7 +63,7 @@ export function bookDetailView({ id } = {}) {
           </div>
         </div>
       </header>
-
+      ${document.body.classList.contains('is-public') ? '' : `<div class="book-archive-edit-footer"><a class="book-archive-edit" href="#/book/${encodeURIComponent(book.id)}/edit">Edit book details ↗︎</a></div>`}
       <div class="book-archive-body">
         <main class="book-archive-writing" id="book-journal">
           <div class="book-archive-page-marker" aria-hidden="true"><span>NOTES FROM THE READING DESK</span><span>✧ &nbsp; ✧ &nbsp; ✧</span></div>
