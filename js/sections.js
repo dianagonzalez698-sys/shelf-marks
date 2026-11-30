@@ -1439,7 +1439,7 @@ export const SECTION_TYPES = {
       { key: 'title', label: 'Heading', type: 'rich', styleRole: 'Display' },
       { key: 'showFilter', label: 'Show what counts', type: 'bool' },
       { key: 'showBar', label: 'Show the progress bar', type: 'bool' },
-      { key: 'progressFill', label: 'Progress bar fill', type: 'progressColor', fallback: '#a83f62' },
+      { key: 'progressFill', label: 'Progress bar fill', type: 'progressColor', fallback: '#b2bc70' },
       { key: 'progressTrack', label: 'Progress bar track', type: 'progressColor', fallback: '#ddd0bd' },
       { key: 'showStanding', label: 'Show the tally underneath', type: 'bool' },
       ...COMMON_FIELDS,

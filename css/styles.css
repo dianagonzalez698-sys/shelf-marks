@@ -7096,4 +7096,4 @@ body.canvas-editing .collection-open-arrow:hover { background:color-mix(in srgb,
 
 /* Bookmark progress follows the journal accent, with optional section colors. */
 .ed-challengeMarks .bar { background:var(--progress-track,var(--c-rule)); }
-.ed-challengeMarks .bar .bar-fill { background:var(--progress-fill,var(--c-accent)); }
+.ed-challengeMarks .bar .bar-fill { background:var(--progress-fill,#B2BC70); }
