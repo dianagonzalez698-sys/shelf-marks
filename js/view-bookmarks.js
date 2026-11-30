@@ -176,6 +176,7 @@ export function openBookmark(id, anchor = null) {
   let meta = null;
   let challenge = null;
   let period = null;
+  let result = null;
 
   for (const c of challenges) {
     const labels = bookmarkLabels(c);
@@ -183,6 +184,7 @@ export function openBookmark(id, anchor = null) {
       meta = labels.get(id);
       challenge = c;
       const r = evaluate(c, state.books);
+      result = r;
       period = r.periods.find((p) => p.bookmarkId === id) || null;
       break;
     }
@@ -200,6 +202,22 @@ export function openBookmark(id, anchor = null) {
     return `Keep going on ${challenge.name}.`;
   })();
 
+  // Resolve the book from the same rules that award the bookmark. Older
+  // unlock records are historical and do not themselves identify a book.
+  let qualifying = [];
+  if (result && unlocked && result.earned.includes(id)) {
+    if (meta?.bonus) qualifying = result.periods.flatMap(p => p.books.slice(0,p.target || p.books.length));
+    else if (period) qualifying = period.books.slice(0,period.target || period.books.length);
+    else if (meta?.assignedTitle) qualifying = (result.periods[0]?.books || []).filter(b => String(b.title || '').trim().toLowerCase() === meta.assignedTitle.trim().toLowerCase());
+    else {
+      const index = result.allBookmarkIds.indexOf(id);
+      const book = result.periods[0]?.books[index];
+      if (book) qualifying = [book];
+    }
+  }
+  qualifying = [...new Map(qualifying.map(b=>[b.id,b])).values()];
+  const eligibleHref = challenge ? '#/challenge/'+encodeURIComponent(challenge.id)+'?focus=eligible' : '';
+  const bookLinks = qualifying.length ? `<div class="bookmark-qualifying-books"><p class="bookmark-detail-collection">${qualifying.length===1?'Book that earned this bookmark':'Books that earned this bookmark'}</p>${qualifying.map(b=>`<a href="#/book/${encodeURIComponent(b.id)}">${esc(b.title)} ↗︎</a>`).join('')}</div>` : unlocked && challenge ? '<p class="bookmark-detail-requirement">No earning book can be identified from the current challenge dates and records.</p>' : '';
   const popout = document.createElement('div');
   popout.className = 'bookmark-popout';
   popout.setAttribute('role', 'dialog');
@@ -219,11 +237,12 @@ export function openBookmark(id, anchor = null) {
         ${!unlocked && img ? '<p class="bookmark-detail-ready">Artwork selected · Reveals when collected</p>' : ''}
       </div>
     </div>
+    ${bookLinks}
     <div class="bookmark-detail-actions">
       <div class="bookmark-detail-manage">
         <button type="button" id="bm-pick">${img ? 'Change image' : 'Add image'}</button>
         ${img ? '<button type="button" id="bm-remove">Remove</button>' : ''}
-        ${challenge ? `<a href="#/challenge/${encodeURIComponent(challenge.id)}${unlocked ? '' : '?focus=eligible'}">${unlocked ? 'Challenge' : 'Qualifying books'} ↗</a>` : ''}
+        ${challenge ? `<a data-eligible-link href="${attr(eligibleHref)}">Qualifying books ↗︎</a>` : ''}
       </div>
     </div>
   `;
@@ -251,7 +270,7 @@ export function openBookmark(id, anchor = null) {
     : (window.innerHeight - popout.offsetHeight) / 2;
   popout.style.top = `${Math.max(12, top)}px`;
   popout.querySelector('.bookmark-popout-close').onclick = close;
-  popout.querySelectorAll('a').forEach((link) => { link.onclick = close; });
+  popout.querySelectorAll('a').forEach((link) => { link.onclick = (event) => { const same=link.hasAttribute('data-eligible-link') && location.hash.split('?')[0] === eligibleHref.split('?')[0]; close(); if(same){event.preventDefault(); const target=document.querySelector('#app .ed-challengeEligible') || document.querySelector('#app .ed-challengeRecord'); if(target)target.scrollIntoView({block:'start',behavior:'smooth'}); else location.hash=eligibleHref; } }; });
   window.addEventListener('resize', close);
   setTimeout(() => {
     document.addEventListener('pointerdown', dismissOutside);

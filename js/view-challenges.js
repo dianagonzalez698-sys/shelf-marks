@@ -156,7 +156,7 @@ export function challengeDetailView(params) {
         const key = `${challenge.id}:eligible`;
         if (focusedFor !== key) {
           focusedFor = key;
-          const target = root.querySelector('.ed-challengeEligible');
+          const target = root.querySelector('.ed-challengeEligible') || root.querySelector('.ed-challengeRecord');
           if (target) setTimeout(() => target.scrollIntoView({ block: 'start' }), 60);
         }
       } else {
