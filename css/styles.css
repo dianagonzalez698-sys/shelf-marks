@@ -7333,3 +7333,7 @@ body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!im
 
 /* Build 206 — keep image content flush with the bookmark body. */
 #app .bm-grid .bm-body-wrap { background:var(--c-bm-empty-bg); }
+
+/* Build 207: compensate for embedded blank top edge in the reported Q1 artwork. */
+.bm-body-wrap:has(.bm-photo[data-bm-id="reread-q1"]) { overflow:hidden; }
+.bm-photo[data-bm-id="reread-q1"] { transform:scale(1.10); transform-origin:center center; }
