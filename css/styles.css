@@ -7270,3 +7270,7 @@ body .tabbar .tab:hover,
 body .tabbar .tab:focus-visible,
 body .tabbar .tab[aria-current="page"],
 body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!important; }
+
+/* Build 192 — botanical green for achieved reading totals and progress percentages. */
+:root { --reading-progress-ink:#739D5F; }
+#app :is(.measure-stat b,.measure-pct,.progress-line .progress-pct,.lit-optional-progress-number strong:first-child,.reading-progress-value) { color:var(--reading-progress-ink)!important; }
