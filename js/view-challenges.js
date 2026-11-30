@@ -19,7 +19,7 @@ import * as layout from './layout.js';
 import * as assets from './assets.js';
 import { openMediaEditor } from './view-layout.js';
 import { searchBooks, debounce } from './openlibrary.js';
-import { openBookmark } from './view-bookmarks.js?v=194';
+import { openBookmark } from './view-bookmarks.js?v=195';
 
 /* ----------------------------------------------------------------- list ---- */
 
