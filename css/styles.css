@@ -7248,3 +7248,8 @@ body.canvas-editing #canvas-panel h3 { font-family:system-ui,sans-serif; font-si
 /* Build 188 — literary action labels, not Design Mode controls. */
 #app .book-archive-minimal .book-archive-actions :is(.book-archive-primary,.book-archive-edit) { font:400 1.35rem/1.35 'Paper Cake Caps','EB Garamond',serif; letter-spacing:.025em; text-transform:none; }
 @media(max-width:480px){#app .book-archive-minimal .book-archive-actions :is(.book-archive-primary,.book-archive-edit) { font-size:1.15rem; }}
+
+/* Build 189: explicit action font, independent of saved UI font tokens. */
+#app .book-archive-minimal .book-archive-actions #book-journal-toggle,
+#app .book-archive-minimal .book-archive-actions a.book-archive-edit { font-family:'Paper Cake Caps',serif !important; font-size:1.35rem !important; font-weight:400 !important; font-style:normal !important; letter-spacing:.025em !important; }
+@media(max-width:480px){#app .book-archive-minimal .book-archive-actions #book-journal-toggle,#app .book-archive-minimal .book-archive-actions a.book-archive-edit {font-size:1.15rem !important;}}
