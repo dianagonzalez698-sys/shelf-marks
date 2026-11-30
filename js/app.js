@@ -14,7 +14,7 @@ import { homeView } from './view-home.js';
 import { booksView } from './view-books.js?v=141';
 import { addView, bookFormView, rememberAddOrigin } from './view-book.js?v=152';
 import { bookDetailView } from './view-book-detail.js?v=189';
-import { challengesView, challengeDetailView } from './view-challenges.js?v=152';
+import { challengesView, challengeDetailView } from './view-challenges.js?v=192';
 import { bookmarksView } from './view-bookmarks.js?v=152';
 import { settingsView } from './view-settings.js';
 import { customizeView } from './view-customize.js';
