@@ -1266,8 +1266,8 @@ export const SECTION_TYPES = {
 
   /* 19. Word — the books it turned up in ----------------------------------- */
   wordShelf: {
-    label: 'Word — where you met it',
-    blurb: 'Every book the word turned up in, counted, with the tallies.',
+    label: 'Word — books containing it',
+    blurb: 'A list of distinct books containing the word.',
     needs: 'word',
     create: () => ({ kicker: 'The record', title: 'Books I found it in', showStats: true }),
     fields: [

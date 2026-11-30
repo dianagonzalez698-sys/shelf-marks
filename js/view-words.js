@@ -44,7 +44,7 @@ export function wordsView() {
               <span class="word-cabinet-word">${esc(w.word || 'Untitled')}</span>
               <span class="word-cabinet-label">${esc(w.label || 'A word worth keeping')}${w.period ? ` · ${esc(w.period)}` : ''}</span>
               ${w.note ? `<span class="word-cabinet-note">${esc(w.note)}</span>` : ''}
-              <span class="word-cabinet-foot">${st.books} ${st.books === 1 ? 'book' : 'books'} <span class="word-cabinet-arrow" aria-hidden="true">↗︎</span></span></div>
+              <span class="word-cabinet-foot"><span class="word-feature-count">${st.books}</span> ${st.books === 1 ? 'book containing this word' : 'books containing this word'}</span><span class="word-cabinet-arrow word-feature-link">Explore the books <span aria-hidden="true">↗︎</span></span></div>
             </a>
           </article>`;
         }).join('')}</div>`

@@ -20,7 +20,7 @@ import { settingsView } from './view-settings.js';
 import { customizeView } from './view-customize.js';
 import { assetsView } from './view-assets.js';
 import { layoutView } from './view-layout.js';
-import { wordsView, wordDetailView } from './view-words.js';
+import { wordsView, wordDetailView } from './view-words.js?v=169';
 import { notebookView, notebookEntryView } from './view-notebook.js';
 import { collectionsView } from './view-collections.js?v=151';
 import { toggleEditing, isEditing, setEditPage, refreshEditing } from './edit-page.js?v=152';

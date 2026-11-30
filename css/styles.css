@@ -7075,3 +7075,21 @@ body.canvas-editing .collection-open-arrow:hover { background:color-mix(in srgb,
 .word-cabinet-foot { margin-top:0; padding-top:18px; }
 .word-manual-cover { display:grid; place-items:center; width:42px; min-height:58px; color:var(--c-ink-soft); border:1px solid var(--c-rule); flex-shrink:0; }
 @media(max-width:560px){ .word-cabinet-entry a.word-cabinet-card { grid-template-columns:minmax(80px,.65fr) minmax(0,1.35fr); gap:14px; } .word-cabinet-head h1 { font-size:clamp(2.5rem,9vw,4rem); } }
+
+/* Illustrated word archive — distinct from the generic collection cards. */
+.word-cabinet { width:min(1180px,100%); padding-top:clamp(28px,4vw,55px); }
+.word-cabinet-head { margin-bottom:35px; }
+.word-cabinet-intro { margin-bottom:0; }
+.word-cabinet-grid { grid-template-columns:1fr; gap:0; }
+.word-cabinet-grid.is-single { max-width:none; }
+.word-cabinet-entry a.word-cabinet-card { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:clamp(28px,6vw,76px); padding:30px clamp(12px,3vw,35px); align-items:center; }
+.word-cabinet-art { max-width:290px; }
+.word-cabinet-copy { gap:7px; }
+.word-cabinet-number { letter-spacing:.12em; }
+.word-cabinet-word { font-size:clamp(2.8rem,6vw,6rem); line-height:1.05; color:var(--c-accent); margin:10px 0 2px; }
+.word-cabinet-label { font-size:.9rem; }
+.word-cabinet-foot { display:flex; align-items:baseline; gap:10px; margin-top:12px; padding-top:12px; border-top:1px solid var(--c-rule); font-size:1rem; letter-spacing:0; }
+.word-cabinet-foot .word-feature-count { font:400 2.5rem/1 var(--f-display); padding:0; }
+.word-feature-link { float:none; align-self:flex-start; margin-top:8px; border-bottom:1px solid var(--c-rule); padding-bottom:5px; font-size:.9rem; }
+.word-feature-link span { margin-left:8px; }
+@media(max-width:600px){.word-cabinet-entry a.word-cabinet-card { grid-template-columns:1fr; gap:20px; padding:24px 0; }.word-cabinet-art { max-width:180px; }.word-cabinet-word { font-size:clamp(2rem,9vw,3.5rem); }}
