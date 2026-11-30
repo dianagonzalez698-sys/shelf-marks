@@ -612,6 +612,10 @@ function fieldControl(f, value, secId, { inlineStyle = true } = {}) {
         <select id="${id}" data-field="${attr(f.key)}">
           ${f.options.map(([v, l]) => `<option value="${attr(v)}" ${String(v) === String(value || '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}
         </select></div>`;
+    case 'progressColor': {
+      const hex=/^#[0-9a-f]{6}$/i.test(value || '') ? value : f.fallback;
+      return `<div class="field"><label for="${id}">${esc(f.label)}</label><div class="tone-hex-row"><input type="color" data-progress-wheel="${attr(f.key)}" value="${attr(hex)}"><input type="text" id="${id}" data-field="${attr(f.key)}" value="${attr(value || '')}" placeholder="${attr(f.fallback)}" maxlength="7" spellcheck="false"></div><p class="hint">Clear the hex code to use the site color.</p></div>`;
+    }
     case 'tonePicker': {
       const chosen = String(value || 'none');
       const custom = String(sec_ink(secId, 'toneHex') || '');
@@ -708,7 +712,7 @@ function fieldsHtml(def, sec, mode = 'all', pageId = '') {
     // Existing values for all other fields remain in the saved data; they are
     // simply no longer surfaced as an intimidating grid of switches.
     const contentEssentials = new Set(['limit', 'layout', 'mode', 'columns', 'descriptionSize', 'challengeIds']);
-    const styleEssentials = new Set(['shape', 'tone', 'fontDisplay', 'fontBody', 'fontUi', 'fontScript']);
+    const styleEssentials = new Set(['progressFill', 'progressTrack', 'shape', 'tone', 'fontDisplay', 'fontBody', 'fontUi', 'fontScript']);
     const artworkEssentials = new Set([
       'bgImage', 'backdrop', 'picture', 'inset', 'items', 'strip',
       'edge', 'edgeArt', 'edgeWhere', 'edgeSize',
@@ -1034,6 +1038,17 @@ export function openSectionEditor(pageId, sectionId, { mountIn = null } = {}) {
               const wheel = sheet.querySelector(`[data-banner-wheel="${key}"]`);
               if (wheel && value) wheel.value = value;
             }
+            if (key === 'progressFill' || key === 'progressTrack') {
+              const hex=String(v).trim();
+              if(hex && !/^#[0-9a-f]{6}$/i.test(hex))return;
+              const wheel=sheet.querySelector('[data-progress-wheel="'+key+'"]');
+              if(wheel)wheel.value=hex || fieldDef.fallback;
+              const node=[...document.querySelectorAll('#app [data-sec]')].find(n=>n.dataset.sec===sectionId);
+              const token=key==='progressFill'?'--progress-fill':'--progress-track';
+              if(node){if(hex)node.style.setProperty(token,hex);else node.style.removeProperty(token);}
+              await commit({[key]:hex});
+              return;
+            }
             if (key === 'toneHex') {
               const hex = String(v).trim();
               if (hex && !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) return;
@@ -1084,6 +1099,12 @@ export function openSectionEditor(pageId, sectionId, { mountIn = null } = {}) {
           });
         });
 
+        sheet.querySelectorAll('[data-progress-wheel]').forEach(wheel=>{
+          wheel.addEventListener('input',()=>{
+            const input=sheet.querySelector('[data-field="'+wheel.dataset.progressWheel+'"]');
+            if(input){input.value=wheel.value;input.dispatchEvent(new Event('input',{bubbles:true}));}
+          });
+        });
         sheet.querySelectorAll('[data-banner-wheel]').forEach((wheel) => {
           wheel.addEventListener('input', () => {
             const textInput = [...sheet.querySelectorAll('.banner-hex-input')].find((el) => el.dataset.field === wheel.dataset.bannerWheel);

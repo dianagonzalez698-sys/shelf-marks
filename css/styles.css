@@ -7093,3 +7093,7 @@ body.canvas-editing .collection-open-arrow:hover { background:color-mix(in srgb,
 .word-feature-link { float:none; align-self:flex-start; margin-top:8px; border-bottom:1px solid var(--c-rule); padding-bottom:5px; font-size:.9rem; }
 .word-feature-link span { margin-left:8px; }
 @media(max-width:600px){.word-cabinet-entry a.word-cabinet-card { grid-template-columns:1fr; gap:20px; padding:24px 0; }.word-cabinet-art { max-width:180px; }.word-cabinet-word { font-size:clamp(2rem,9vw,3.5rem); }}
+
+/* Bookmark progress follows the journal accent, with optional section colors. */
+.ed-challengeMarks .bar { background:var(--progress-track,var(--c-rule)); }
+.ed-challengeMarks .bar .bar-fill { background:var(--progress-fill,var(--c-accent)); }

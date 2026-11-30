@@ -220,6 +220,9 @@ function sectionShell(sec, inner, extraClass = '') {
   const cut = (want && !isArt && !isCurtain && hasGround) ? want : '';
 
   const styles = [];
+  for (const [key, token] of [['progressFill','--progress-fill'],['progressTrack','--progress-track']]) {
+    if (/^#[0-9a-f]{6}$/i.test(sec[key] || '')) styles.push(`${token}:${sec[key]}`);
+  }
   const customBackground = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(sec.toneHex || '') ? sec.toneHex : '';
   if (customBackground && sec.type !== 'archFeature') {
     styles.push(`background-color:${customBackground}`, `background:${customBackground}`);
@@ -1436,6 +1439,8 @@ export const SECTION_TYPES = {
       { key: 'title', label: 'Heading', type: 'rich', styleRole: 'Display' },
       { key: 'showFilter', label: 'Show what counts', type: 'bool' },
       { key: 'showBar', label: 'Show the progress bar', type: 'bool' },
+      { key: 'progressFill', label: 'Progress bar fill', type: 'progressColor', fallback: '#a83f62' },
+      { key: 'progressTrack', label: 'Progress bar track', type: 'progressColor', fallback: '#ddd0bd' },
       { key: 'showStanding', label: 'Show the tally underneath', type: 'bool' },
       ...COMMON_FIELDS,
     ],
@@ -1461,7 +1466,7 @@ export const SECTION_TYPES = {
           ${sec.showFilter !== false ? `<p class="ed-meta">${esc(describeFilter(c.filter))}</p>` : ''}
         </div>
         ${sec.showBar !== false
-          ? progressLine(`${earned} of ${ids.length} collected`, pct, { tone: 'apricot', done: earned === ids.length })
+          ? progressLine(`${earned} of ${ids.length} collected`, pct, { done: earned === ids.length })
           : ''}
         ${c.filter?.type === 'title' && !r.recurring
           ? '<button type="button" class="ch-bookmark-assign-link" data-bookmark-assignments>Assign books to bookmarks</button>'
