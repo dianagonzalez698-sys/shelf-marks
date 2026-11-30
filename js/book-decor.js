@@ -34,11 +34,12 @@ export function bookDecorMarkup(book, part = 'layer') {
   </div>`;
 }
 
-export function mountBookDecor(root, book, { getRecord = getBook, saveRecord = saveBook } = {}) {
+export function mountBookDecor(root, book, { getRecord = getBook, saveRecord = saveBook, designOnly = false } = {}) {
   const article = root.querySelector('.book-archive-page, .lit-writing-form');
   const layer = root.querySelector('#book-decor-layer');
   const tools = root.querySelector('#book-decor-tools');
   const toggle = root.querySelector('#book-decor-toggle');
+  const toolbar = root.querySelector('#book-decor-toolbar');
   const assetSelect = root.querySelector('#book-decor-asset');
   const selectionTools = root.querySelector('#book-decor-selected-tools');
   const frameSelect = root.querySelector('#book-decor-frame');
@@ -57,6 +58,7 @@ export function mountBookDecor(root, book, { getRecord = getBook, saveRecord = s
     selectionTools.hidden = !id || !editing;
     const current = pieces.find(p => p.id === id);
     frameSelect.value = current?.frame || 'none';
+    article.refreshBookDesignLayers?.();
   };
   const paint = () => {
     layer.replaceChildren();
@@ -77,6 +79,7 @@ export function mountBookDecor(root, book, { getRecord = getBook, saveRecord = s
     select(selected && pieces.some(p => p.id === selected) ? selected : null);
   };
   const setEditing = (next) => {
+    if (editing === !!next && designOnly) return;
     editing = !!next;
     article.classList.toggle('book-decor-editing', editing);
     tools.hidden = !editing;
@@ -95,7 +98,26 @@ export function mountBookDecor(root, book, { getRecord = getBook, saveRecord = s
     await save();
   };
 
-  toggle.onclick = () => setEditing(!editing);
+  if (designOnly) {
+    toggle.hidden = true;
+    article.bookDesignControls = { toolbar, setEditing };
+    const layerList = document.createElement('div');
+    layerList.className = 'book-design-layers';
+    selectionTools.before(layerList);
+    const updateList = () => {
+      layerList.replaceChildren();
+      if (!pieces.length) { layerList.textContent = 'No artwork on this page yet.'; return; }
+      const heading = document.createElement('strong'); heading.textContent = 'Artwork layers'; layerList.append(heading);
+      for (const piece of [...pieces].reverse()) {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'btn';
+        button.textContent = assets.list().find(a => a.id === piece.assetId)?.name || 'Artwork';
+        button.setAttribute('aria-pressed', String(selected === piece.id));
+        button.onclick = () => select(piece.id);
+        layerList.append(button);
+      }
+    };
+    article.refreshBookDesignLayers = updateList;
+  } else toggle.onclick = () => setEditing(!editing);
   root.querySelector('#book-decor-add').onclick = () => add(assetSelect.value);
   root.querySelector('#book-decor-upload').onchange = async (event) => {
     const file = event.target.files?.[0];
