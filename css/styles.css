@@ -7330,3 +7330,6 @@ body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!im
 #app .bm-grid .bm-body-wrap { box-sizing:border-box; overflow:hidden; flex:none; }
 #app .bm-grid .bm-photo { display:block; position:absolute; inset:0; width:100%; height:100%; max-width:none; max-height:none; object-fit:cover; object-position:center; }
 #app :is(.ed-archive .arc-collection-grid,.grand-achievement-section) .bm-grid { grid-auto-columns:60px; }
+
+/* Build 206 — keep image content flush with the bookmark body. */
+#app .bm-grid .bm-body-wrap { background:var(--c-bm-empty-bg); }
