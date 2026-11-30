@@ -7286,3 +7286,8 @@ body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!im
 /* Build 196 — meaningful eligible book status labels. */
 #app .ed-challengeEligible .eligible-earned { font:400 1rem/1.4 var(--f-body); letter-spacing:normal; text-transform:none; }
 #app .ed-challengeEligible .tags:not(:has(*)) { display:none; }
+
+/* Grand Achievements — a quiet, separate group in the keepsake cabinet. */
+#app .grand-achievement-section { max-width:var(--w-content); margin:1.5rem auto 0; padding:1.5rem clamp(20px,5vw,70px) 2rem; border-bottom:1px solid var(--c-rule); }
+#app .grand-achievement-section .bm-grid { margin-top:1.5rem; }
+#app .grand-achievement-section .ed-meta { color:#567BBE; }
