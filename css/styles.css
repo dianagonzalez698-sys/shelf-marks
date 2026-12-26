@@ -7337,3 +7337,60 @@ body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!im
 /* Build 207: compensate for embedded blank top edge in the reported Q1 artwork. */
 .bm-body-wrap:has(.bm-photo[data-bm-id="reread-q1"]) { overflow:hidden; }
 .bm-photo[data-bm-id="reread-q1"] { transform:scale(1.10); transform-origin:center center; }
+
+/* Build 208 — challenge typography reset.
+   Keep the site's established editorial serif families (Cormorant for display,
+   Spectral for reading text). No Paper Cake or script face is used for
+   challenge metadata, progress labels, or bookmark captions. */
+#app.screen .ed-challengeMarks .ed-kicker,
+#app.screen .ed-challengeMarks .ed-meta,
+#app.screen .ed-challengeMarks .progress-line .progress-label,
+#app.screen .ed-challengeMarks .progress-line .progress-pct,
+#app.screen .ed-challengeMarks .marginalia,
+#app.screen .ed-challengeMarks .bm-label,
+#app.screen .ed-challengeMarks .bm-sub {
+  font-family: var(--f-body) !important;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#app.screen .ed-challengeMarks .ed-kicker {
+  font-size: clamp(.9rem, 1.05vw, 1rem);
+  line-height: 1.35;
+  font-style: italic;
+  color: var(--c-ink-soft);
+}
+#app.screen .ed-challengeMarks .ed-title {
+  font-family: var(--f-display) !important;
+  font-size: clamp(2rem, 2.8vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+#app.screen .ed-challengeMarks .ed-meta {
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--c-ink-soft);
+}
+#app.screen .ed-challengeMarks .progress-line {
+  gap: clamp(.85rem, 2vw, 1.5rem);
+  margin-top: 1.25rem;
+}
+#app.screen .ed-challengeMarks .progress-line .progress-label {
+  font-size: .95rem;
+  line-height: 1.35;
+  color: var(--c-ink-soft);
+}
+#app.screen .ed-challengeMarks .progress-line .progress-pct {
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--c-ink-soft);
+}
+#app.screen .ed-challengeMarks .bm-label {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+#app.screen .ed-challengeMarks .bm-sub,
+#app.screen .ed-challengeMarks .marginalia {
+  font-size: .95rem;
+  line-height: 1.4;
+}
