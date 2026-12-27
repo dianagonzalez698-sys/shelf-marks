@@ -1255,7 +1255,7 @@ export const SECTION_TYPES = {
         ${sec.showLabel !== false ? `<p class="ed-kicker" data-edit="wordHeading">${rich(heading)}</p>` : ''}
         <p class="word-word" data-edit="wordTitle">${rich(title)}</p>
         ${sec.showNote !== false && (!document.body.classList.contains('is-public') || description) ? `<p class="word-note" data-edit="wordDescription">${rich(description)}</p>` : ''}
-        ${sec.showCount !== false ? `<p class="word-tally" data-edit="wordFooter"><a class="word-tally-link" href="#/word/${encodeURIComponent(w.id)}">${rich(footer)}</a></p>` : ''}
+        ${sec.showCount !== false ? `<p class="word-tally"><a class="word-tally-link" data-edit="wordFooter" href="#/word/${encodeURIComponent(w.id)}">${rich(footer)}</a></p>` : ''}
       </div>`;
 
       return sectionShell(sec, hasPic
