@@ -2926,6 +2926,13 @@ a.ed-meta:hover { color: var(--c-accent); }
   max-width: 34ch;
 }
 .word-tally { margin: 1.3rem 0 0; font-family: var(--f-ui); font-size: var(--fs-label); letter-spacing: var(--ls-label); text-transform: var(--tt-label); color: var(--c-label-ink, var(--c-accent)); }
+.word-tally-link,
+.word-tally-link:hover,
+.word-tally-link:focus-visible {
+  color: inherit;
+  text-decoration: none;
+  border: 0;
+}
 .word-link {
   font-family: var(--f-ui); font-size: var(--fs-label);
   letter-spacing: var(--ls-label); text-transform: var(--tt-label);
