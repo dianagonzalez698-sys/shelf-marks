@@ -852,7 +852,12 @@ function paintPanel() {
     input.addEventListener('mouseup', rememberSelection);
     input.addEventListener('keyup', rememberSelection);
     document.addEventListener('selectionchange', () => {
-      if (panelMode === 'text' && document.activeElement === input) rememberSelection();
+      // Keep tracking selections inside the text editor even after a font,
+      // size or colour control takes focus. Browsers often move focus away
+      // from contenteditable while its visual selection remains active.
+      if (panelMode !== 'text') return;
+      const selection = window.getSelection();
+      if (selection?.rangeCount && ownsRange(selection.getRangeAt(0))) rememberSelection();
     }, { signal: inlineTextSelectionController.signal });
     const applySelectionStyle = (style, reset = false) => {
       const selection = window.getSelection();
@@ -891,7 +896,11 @@ function paintPanel() {
     // browser's selection in the contenteditable. Capture the exact range
     // before the control opens so individual-word styling always targets it.
     [inlineFont, inlineSize, panel.querySelector('#canvas-selection-color')].filter(Boolean)
-      .forEach(control => control.addEventListener('mousedown', rememberSelection));
+      .forEach(control => {
+        control.addEventListener('pointerdown', rememberSelection);
+        control.addEventListener('mousedown', rememberSelection);
+        control.addEventListener('focus', rememberSelection);
+      });
     inlineFont.onchange = () => {
       const value = inlineFont.value;
       if (value) applySelectionStyle({ fontFamily:value });
