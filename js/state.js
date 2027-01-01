@@ -4,7 +4,7 @@
 
 import * as store from './store.js';
 import { PRESET_CHALLENGES, DEFAULT_SETTINGS } from './config.js';
-import { earnedBookmarks, bookmarkCatalog, evaluate, allBookmarkIds } from './rules.js?v=152';
+import { earnedBookmarks, bookmarkCatalog, evaluate } from './rules.js?v=152';
 import { quarters, inPeriod, yearPeriod } from './periods.js';
 
 export const state = {
@@ -196,6 +196,7 @@ export async function saveBook(book) {
 export async function deleteBook(id) {
   await store.remove('books', id);
   state.books = state.books.filter((b) => b.id !== id);
+  await syncUnlocks();
   emitChange();
 }
 
@@ -350,19 +351,26 @@ export function unlockMap() {
  * Returns the bookmark ids newly unlocked by this call.
  */
 export async function syncUnlocks() {
-  const challenges = allChallenges();
   const earned = earnedWithGrand();
   const have = unlockMap();
   const fresh = [];
   const repaired = [];
-  const historical = earnedBookmarks(challenges,state.books.map(b=>!b.dateFinished&&b.previousFinishDate?{...b,dateFinished:b.previousFinishDate}:b));
-  for(const u of state.unlocks){
-    if(u.bookIds?.length || u.bookId)continue;
-    const info=earned.get(u.id)||historical.get(u.id);
-    if(info?.bookIds?.length)repaired.push({...u,bookIds:info.bookIds,updatedAt:nowISO()});
+  const stale = [];
+
+  // A bookmark reflects the current reading record. If its qualifying book
+  // is no longer finished (or no longer qualifies), revoke the unlock.
+  for (const u of state.unlocks) {
+    const info = earned.get(u.id);
+    if (!info) {
+      stale.push(u);
+      continue;
+    }
+    if (!u.bookIds?.length && !u.bookId && info.bookIds?.length) {
+      repaired.push({...u,bookIds:info.bookIds,updatedAt:nowISO()});
+    }
   }
   earned.forEach((info, id) => {
-    if (have.has(id)) return;
+    if (have.has(id) && !stale.some(u => u.id === id)) return;
     fresh.push({
       id,
       challengeId: info.challengeId,
@@ -373,11 +381,14 @@ export async function syncUnlocks() {
     });
   });
 
+  if (stale.length) {
+    for (const u of stale) await store.remove('unlocks',u.id);
+  }
   if (fresh.length || repaired.length) {
     await store.putMany('unlocks', [...fresh,...repaired]);
-    const replacements=new Map(repaired.map(u=>[u.id,u]));
-    state.unlocks=state.unlocks.map(u=>replacements.get(u.id)||u).concat(fresh);
   }
+  const replacements=new Map(repaired.map(u=>[u.id,u]));
+  state.unlocks=state.unlocks.filter(u=>!stale.some(s=>s.id===u.id)).map(u=>replacements.get(u.id)||u).concat(fresh);
   return fresh.map((f) => f.id);
 }
 
@@ -489,28 +500,7 @@ export function grandAchievements() {
   ];
 }
 function earnedWithGrand() {
-  const challenges = allChallenges();
-  const out = earnedBookmarks(challenges,state.books);
-
-  // Recurring challenge unlocks are append-only history. If every period
-  // bookmark has already been earned, the complete-set bonus must remain
-  // earned even if a book's finish date is later edited into another period.
-  const have = unlockMap();
-  challenges.forEach((challenge) => {
-    if (!challenge.bonusBookmark) return;
-    const periodIds = allBookmarkIds(challenge).filter(id => id !== challenge.bonusBookmark);
-    if (periodIds.length && periodIds.every(id => have.has(id))) {
-      out.set(challenge.bonusBookmark, {
-        challengeId: challenge.id,
-        periodKey: 'all',
-        bookIds: periodIds.flatMap(id => {
-          const unlock = have.get(id);
-          return unlock?.bookIds?.length ? unlock.bookIds : unlock?.bookId ? [unlock.bookId] : [];
-        }),
-      });
-    }
-  });
-
+  const out = earnedBookmarks(allChallenges(),state.books);
   for (const a of grandAchievements()) if(a.done) out.set(a.id,{challengeId:a.challengeId,periodKey:a.periodKey,bookIds:[]});
   return out;
 }
