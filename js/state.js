@@ -4,7 +4,7 @@
 
 import * as store from './store.js';
 import { PRESET_CHALLENGES, DEFAULT_SETTINGS } from './config.js';
-import { earnedBookmarks, bookmarkCatalog, evaluate } from './rules.js?v=152';
+import { earnedBookmarks, bookmarkCatalog, evaluate, allBookmarkIds } from './rules.js?v=152';
 import { quarters, inPeriod, yearPeriod } from './periods.js';
 
 export const state = {
