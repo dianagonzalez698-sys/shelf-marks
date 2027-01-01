@@ -877,19 +877,31 @@ function paintPanel() {
     }, { signal: inlineTextSelectionController.signal });
     const refreshSelectionControls = () => {
       const selection = window.getSelection();
-      const range = selection?.rangeCount ? selection.getRangeAt(0) : savedRange;
+      const range = selection?.rangeCount && ownsRange(selection.getRangeAt(0))
+        ? selection.getRangeAt(0) : savedRange;
       if (!ownsRange(range)) return;
-      const node = range.startContainer.nodeType === Node.TEXT_NODE ? range.startContainer.parentElement : range.startContainer;
+      const node = range.startContainer.nodeType === Node.TEXT_NODE
+        ? range.startContainer.parentElement : range.startContainer;
+      // Walk up from the selected text and use the closest inline style that
+      // actually sets a property. Computed font-family strings are browser-
+      // normalized, so compare their first family rather than exact stacks.
       const styled = node?.closest?.('span[style]') || node;
       const css = styled ? getComputedStyle(styled) : null;
       if (!css) return;
       const font = panel.querySelector('#canvas-selection-font');
       const size = panel.querySelector('#canvas-selection-size');
       const color = panel.querySelector('#canvas-selection-color');
-      if (font) font.value = [...font.options].some(option => option.value && option.value === css.fontFamily) ? css.fontFamily : '';
+      if (font) {
+        const family = (styled?.style?.fontFamily || css.fontFamily || '').split(',')[0].replace(/["']/g,'').trim().toLowerCase();
+        const match = [...font.options].find(option => option.value &&
+          option.value.split(',')[0].replace(/["']/g,'').trim().toLowerCase() === family);
+        font.value = match?.value || '';
+      }
       if (size) {
-        const match = /([0-9.]+)%/.exec(styled?.style?.fontSize || '');
-        size.value = match && [...size.options].some(option => option.value === String(Math.round(Number(match[1])))) ? String(Math.round(Number(match[1]))) : '';
+        const raw = styled?.style?.fontSize || '';
+        const match = raw.match(/^([0-9.]+)%$/);
+        const percent = match ? String(Math.round(Number(match[1]))) : '';
+        size.value = [...size.options].some(option => option.value === percent) ? percent : '';
       }
       if (color) {
         const rgb = css.color.match(/[0-9.]+/g)?.slice(0,3).map(Number);
