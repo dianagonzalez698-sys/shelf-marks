@@ -6811,6 +6811,56 @@ body.canvas-editing #app .ed-statement .canvas-text-width-handle:focus-visible {
 #canvas-panel .canvas-selection-disclosure { margin: 8px 0; }
 #canvas-panel .canvas-text-done { margin-top: 10px; }
 
+/* A quieter, consistently bookish Design Mode interface. Keep the editing
+   controls compact and use the site's soft reading serif throughout. */
+.canvas-editing .canvas-panel,
+.canvas-editing .canvas-panel *,
+.canvas-editing .canvas-toolbar,
+.canvas-editing .canvas-toolbar * {
+  font-family: var(--f-body) !important;
+}
+.canvas-editing .canvas-panel {
+  font-size: .9rem;
+  line-height: 1.45;
+}
+.canvas-editing .canvas-panel h2,
+.canvas-editing .canvas-panel h3,
+.canvas-editing .canvas-panel .canvas-panel-head strong {
+  font-family: var(--f-body) !important;
+  font-size: 1.08rem !important;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: .015em;
+}
+.canvas-editing .canvas-panel label,
+.canvas-editing .canvas-panel .canvas-panel-hint,
+.canvas-editing .canvas-panel p,
+.canvas-editing .canvas-panel summary {
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.canvas-editing .canvas-panel button,
+.canvas-editing .canvas-panel input,
+.canvas-editing .canvas-panel select,
+.canvas-editing .canvas-panel textarea,
+.canvas-editing .canvas-toolbar button {
+  font-family: var(--f-body) !important;
+  font-size: .88rem !important;
+  line-height: 1.35;
+}
+.canvas-editing .canvas-panel .canvas-inline-text {
+  font-family: var(--f-body) !important;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.canvas-editing .canvas-toolbar-title,
+.canvas-editing .canvas-save-state {
+  font-family: var(--f-body) !important;
+  font-size: .82rem !important;
+  font-weight: 500;
+}
+
+
 
 /* Per-bookmark title assignment is offered only for title-list challenges. */
 #ch-bookmark-assignments[hidden] { display: none; }
