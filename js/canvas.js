@@ -849,8 +849,13 @@ function paintPanel() {
       if (selection?.rangeCount && ownsRange(selection.getRangeAt(0)))
         savedRange = selection.getRangeAt(0).cloneRange();
     };
+    // Capture ranges after pointer and keyboard selection gestures, including
+    // when a browser reports the selection change after focus has moved.
     input.addEventListener('mouseup', rememberSelection);
     input.addEventListener('keyup', rememberSelection);
+    input.addEventListener('touchend', rememberSelection);
+    document.addEventListener('pointerup', rememberSelection, true);
+    document.addEventListener('keyup', rememberSelection, true);
     document.addEventListener('selectionchange', () => {
       // Keep tracking selections inside the text editor even after a font,
       // size or colour control takes focus. Browsers often move focus away
@@ -859,6 +864,30 @@ function paintPanel() {
       const selection = window.getSelection();
       if (selection?.rangeCount && ownsRange(selection.getRangeAt(0))) rememberSelection();
     }, { signal: inlineTextSelectionController.signal });
+    const refreshSelectionControls = () => {
+      const selection = window.getSelection();
+      const range = selection?.rangeCount ? selection.getRangeAt(0) : savedRange;
+      if (!ownsRange(range)) return;
+      const node = range.startContainer.nodeType === Node.TEXT_NODE ? range.startContainer.parentElement : range.startContainer;
+      const styled = node?.closest?.('span[style]') || node;
+      const css = styled ? getComputedStyle(styled) : null;
+      if (!css) return;
+      const font = panel.querySelector('#canvas-selection-font');
+      const size = panel.querySelector('#canvas-selection-size');
+      const color = panel.querySelector('#canvas-selection-color');
+      if (font) font.value = [...font.options].some(option => option.value && option.value === css.fontFamily) ? css.fontFamily : '';
+      if (size) {
+        const match = /([0-9.]+)%/.exec(styled?.style?.fontSize || '');
+        size.value = match && [...size.options].some(option => option.value === String(Math.round(Number(match[1])))) ? String(Math.round(Number(match[1]))) : '';
+      }
+      if (color) {
+        const rgb = css.color.match(/[0-9.]+/g)?.slice(0,3).map(Number);
+        if (rgb?.length === 3) color.value = '#' + rgb.map(value => Math.round(value).toString(16).padStart(2,'0')).join('');
+      }
+    };
+    input.addEventListener('mouseup', refreshSelectionControls);
+    input.addEventListener('keyup', refreshSelectionControls);
+    document.addEventListener('selectionchange', refreshSelectionControls, { signal: inlineTextSelectionController.signal });
     const applySelectionStyle = (style, reset = false) => {
       const selection = window.getSelection();
       const current = selection?.rangeCount ? selection.getRangeAt(0) : null;
