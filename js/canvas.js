@@ -851,9 +851,20 @@ function paintPanel() {
     };
     // Capture ranges after pointer and keyboard selection gestures, including
     // when a browser reports the selection change after focus has moved.
-    input.addEventListener('mouseup', rememberSelection);
-    input.addEventListener('keyup', rememberSelection);
-    input.addEventListener('touchend', rememberSelection);
+    const captureSelectionAfterGesture = () => {
+      // Some browsers finalize the contenteditable range after mouseup/pointerup.
+      // Capture on the next task as well as synchronously to avoid stale ranges.
+      rememberSelection();
+      setTimeout(() => {
+        rememberSelection();
+        const selectionEvent = new Event('selectionchange');
+        document.dispatchEvent(selectionEvent);
+      }, 0);
+    };
+    input.addEventListener('mouseup', captureSelectionAfterGesture);
+    input.addEventListener('pointerup', captureSelectionAfterGesture);
+    input.addEventListener('keyup', captureSelectionAfterGesture);
+    input.addEventListener('touchend', captureSelectionAfterGesture);
     document.addEventListener('pointerup', rememberSelection, { capture:true, signal:inlineTextSelectionController.signal });
     document.addEventListener('keyup', rememberSelection, { capture:true, signal:inlineTextSelectionController.signal });
     document.addEventListener('selectionchange', () => {
