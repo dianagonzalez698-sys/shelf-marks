@@ -489,7 +489,28 @@ export function grandAchievements() {
   ];
 }
 function earnedWithGrand() {
-  const out = earnedBookmarks(allChallenges(),state.books);
+  const challenges = allChallenges();
+  const out = earnedBookmarks(challenges,state.books);
+
+  // Recurring challenge unlocks are append-only history. If every period
+  // bookmark has already been earned, the complete-set bonus must remain
+  // earned even if a book's finish date is later edited into another period.
+  const have = unlockMap();
+  challenges.forEach((challenge) => {
+    if (!challenge.bonusBookmark) return;
+    const periodIds = allBookmarkIds(challenge).filter(id => id !== challenge.bonusBookmark);
+    if (periodIds.length && periodIds.every(id => have.has(id))) {
+      out.set(challenge.bonusBookmark, {
+        challengeId: challenge.id,
+        periodKey: 'all',
+        bookIds: periodIds.flatMap(id => {
+          const unlock = have.get(id);
+          return unlock?.bookIds?.length ? unlock.bookIds : unlock?.bookId ? [unlock.bookId] : [];
+        }),
+      });
+    }
+  });
+
   for (const a of grandAchievements()) if(a.done) out.set(a.id,{challengeId:a.challengeId,periodKey:a.periodKey,bookIds:[]});
   return out;
 }
