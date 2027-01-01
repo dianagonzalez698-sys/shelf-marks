@@ -1402,45 +1402,21 @@ export function openSectionEditor(pageId, sectionId, { mountIn = null } = {}) {
                 sectionNode.replaceWith(nextNode);
                 return () => { if (nextNode.isConnected) nextNode.replaceWith(sectionNode); };
               }
-              // Prefer the existing picture slot for immediate preview without
-              // rebuilding DOM or losing any section interaction handlers.
-              const oldUrl = assets.src(current?.assetId);
-              const figures = [...sectionNode.querySelectorAll('.m-fig')];
-              const matched = figures.find((fig) => oldUrl && fig.querySelector('img')?.src === oldUrl);
-              const fieldOrder = (def.fields || []).filter((field) => field.type === 'media' || field.type === 'medialist');
-              const preceding = fieldOrder.slice(0, fieldOrder.findIndex((field) => field.key === base))
-                .reduce((sum, field) => sum + (field.type === 'medialist'
-                  ? (layout.getSection(pageId, sectionId)?.[field.key] || []).length : 1), 0);
-              const figureIndex = Math.max(0, preceding) + (idx === undefined ? 0 : Number(idx));
-              const target = matched || figures[figureIndex] || figures[0];
-              const box = target?.querySelector('.m-box');
-              if (box) {
-                const originalMarkup = box.innerHTML;
-                const previousStyle = target.getAttribute('style');
-                if (chosenUrl) {
-                  const img = document.createElement('img');
-                  img.className = 'm-img';
-                  img.src = chosenUrl;
-                  img.alt = assets.get(chosenId)?.name || '';
-                  img.style.objectFit = tweaks.fit === 'contain' ? 'contain' : 'cover';
-                  img.style.objectPosition = `${Number(tweaks.focalX ?? 50)}% ${Number(tweaks.focalY ?? 50)}%`;
-                  box.replaceChildren(img);
-                } else box.replaceChildren();
-                target.style.opacity = String(Number(tweaks.opacity ?? 1));
-                return () => {
-                  box.innerHTML = originalMarkup;
-                  if (previousStyle == null) target.removeAttribute('style');
-                  else target.setAttribute('style', previousStyle);
-                };
-              }
-              // No existing figure (for example an ornament becoming a strip):
-              // let the section renderer create the missing picture slot.
-              // Render the actual section temporarily for every image choice.
-              // This also shows a strip even if its previous mode was an ornament.
+              // Re-render the selected section for each preview so frame, shape,
+              // crop, width, tilt, opacity and image changes are all visible
+              // before Save Changes. Updating only the inner image missed these
+              // presentation properties and made the editor feel non-live.
               const currentSection = layout.getSection(pageId, sectionId);
               if (currentSection) {
-                const previewSection = { ...currentSection,
-                  [base]: idx === undefined ? { ...media(current), ...tweaks, assetId: chosenId } : (currentSection[base] || []).map((item, i) => i === Number(idx) ? { ...media(item), assetId: chosenId } : item) };
+                const previewMedia = { ...media(current), ...tweaks, assetId: chosenId };
+                const previewSection = {
+                  ...currentSection,
+                  [base]: idx === undefined
+                    ? previewMedia
+                    : (currentSection[base] || []).map((item, i) => i === Number(idx)
+                      ? { ...media(item), ...tweaks, assetId: chosenId }
+                      : item),
+                };
                 if (base === 'strip' && chosenId) previewSection.mode = 'strip';
                 const template = document.createElement('template');
                 template.innerHTML = renderSection(previewSection).trim();
