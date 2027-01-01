@@ -756,11 +756,11 @@ function paintPanel() {
     const fontOptions = FONT_STACKS.map(f => `<option value="${esc(f.value)}" ${f.value === currentFont ? 'selected' : ''}>${esc(f.label)}</option>`).join('');
     panel.innerHTML = `<div class="canvas-panel-head"><strong>EDIT TEXT</strong><button type="button" data-canvas="text-back">← Back</button></div>${tabs}
       <p class="canvas-section-label">${esc(SECTION_TYPES[sec.type]?.label || 'Section')}<strong>${esc(label)}</strong></p>
-      <p class="canvas-panel-hint">Edit the text below. Changes use the same fonts as your page.</p>
+      <p class="canvas-panel-hint">Choose what you want to style: use <strong>Whole text box</strong> to change the font for this entire line or paragraph. Use <strong>Individual words</strong> only when you highlight specific words inside the editor below.</p>
       <div id="canvas-inline-text" class="canvas-inline-text" contenteditable="true" role="textbox" aria-label="${esc(label)}" aria-multiline="${!!field?.multiline}">${rich(sec[selectedText.key] || wordSectionEditableText(sec, selectedText.key) || [...(document.querySelectorAll('#app [data-sec]') || [])].find(el => el.dataset.sec === selectedText.sectionId)?.querySelector('[data-edit="' + selectedText.key + '"]')?.textContent || '')}</div>
-      <details class="canvas-selection-format canvas-selection-disclosure" aria-label="Selected text formatting"><summary>Style individual words</summary>
+      <details class="canvas-selection-format canvas-selection-disclosure" aria-label="Selected text formatting"><summary>② Individual words · style highlighted text</summary>
         <p>Highlight words in the text box to style them separately.</p>
-        <label>Selected text font
+        <label>Font for highlighted words
           <select id="canvas-selection-font"><option value="">Choose a font…</option>${FONT_STACKS.map(f => `<option value="${esc(f.value)}">${esc(f.label)}</option>`).join('')}</select>
         </label>
         <label>Size <select id="canvas-selection-size">
@@ -775,8 +775,8 @@ function paintPanel() {
         </div>
       </details>
       ${role ? `<div class="canvas-text-style-controls">
-        <h3>Text appearance</h3>
-        <p>Applies to this text style in the selected section.</p>
+        <h3>① Whole text box · change the font</h3>
+        <p>These settings apply to the entire selected line or paragraph on the page. This is the control to use when you want to change the font of the whole box.</p>
         <label>Font
           <select id="canvas-text-font"><option value="" ${!currentFont ? 'selected' : ''}>Match site font</option>
           ${currentFont && !FONT_STACKS.some(f => f.value === currentFont) ? `<option selected value="${esc(currentFont)}">Current custom font</option>` : ''}
@@ -794,7 +794,7 @@ function paintPanel() {
           <input id="canvas-text-color" type="color" value="${/^#[a-f0-9]{6}$/i.test(currentInk) ? currentInk : '#49312b'}">
         </label>
       </div>` : '<p class="canvas-panel-hint">For more styling options, open this section.</p>'}
-      <button type="button" class="canvas-text-done" data-canvas="text-save">Save text</button>`;
+      <p class="canvas-panel-hint">Tip: click the text on the page to choose a different text box. Then use the whole-text controls here to change its font.</p><button type="button" class="canvas-text-done" data-canvas="text-save">Save text</button>`;
     inlineTextSelectionController.abort();
     inlineTextSelectionController = new AbortController();
     const input = panel.querySelector('#canvas-inline-text');
