@@ -882,29 +882,33 @@ function paintPanel() {
       if (!ownsRange(range)) return;
       const node = range.startContainer.nodeType === Node.TEXT_NODE
         ? range.startContainer.parentElement : range.startContainer;
-      // Walk up from the selected text and use the closest inline style that
-      // actually sets a property. Computed font-family strings are browser-
-      // normalized, so compare their first family rather than exact stacks.
-      const styled = node?.closest?.('span[style]') || node;
-      const css = styled ? getComputedStyle(styled) : null;
+      // Read each property from its nearest ancestor that actually defines it.
+      // A color-only span must not hide a font or size set on an outer span.
+      const ancestors = [];
+      for (let el = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+           el && input.contains(el); el = el.parentElement) ancestors.push(el);
+      const nearestStyle = (property) => ancestors.find(el => el.style?.[property]);
+      const css = node ? getComputedStyle(node) : null;
       if (!css) return;
       const font = panel.querySelector('#canvas-selection-font');
       const size = panel.querySelector('#canvas-selection-size');
       const color = panel.querySelector('#canvas-selection-color');
       if (font) {
-        const family = (styled?.style?.fontFamily || css.fontFamily || '').split(',')[0].replace(/["']/g,'').trim().toLowerCase();
+        const family = (nearestStyle('fontFamily')?.style.fontFamily || css.fontFamily || '')
+          .split(',')[0].replace(/["']/g,'').trim().toLowerCase();
         const match = [...font.options].find(option => option.value &&
           option.value.split(',')[0].replace(/["']/g,'').trim().toLowerCase() === family);
         font.value = match?.value || '';
       }
       if (size) {
-        const raw = styled?.style?.fontSize || '';
+        const raw = nearestStyle('fontSize')?.style.fontSize || '';
         const match = raw.match(/^([0-9.]+)%$/);
         const percent = match ? String(Math.round(Number(match[1]))) : '';
         size.value = [...size.options].some(option => option.value === percent) ? percent : '';
       }
       if (color) {
-        const rgb = css.color.match(/[0-9.]+/g)?.slice(0,3).map(Number);
+        const rawColor = nearestStyle('color')?.style.color || css.color;
+        const rgb = rawColor.match(/[0-9.]+/g)?.slice(0,3).map(Number);
         if (rgb?.length === 3) color.value = '#' + rgb.map(value => Math.round(value).toString(16).padStart(2,'0')).join('');
       }
     };
