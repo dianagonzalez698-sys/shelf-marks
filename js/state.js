@@ -365,8 +365,11 @@ export async function syncUnlocks() {
       stale.push(u);
       continue;
     }
-    if (!u.bookIds?.length && !u.bookId && info.bookIds?.length) {
-      repaired.push({...u,bookIds:info.bookIds,updatedAt:nowISO()});
+    const currentBookIds = [...new Set(info.bookIds || [])];
+    const savedBookIds = [...new Set([...(u.bookIds || []), ...(u.bookId ? [u.bookId] : [])])];
+    if (currentBookIds.length && (currentBookIds.length !== savedBookIds.length
+      || currentBookIds.some(id => !savedBookIds.includes(id)))) {
+      repaired.push({...u,bookId:undefined,bookIds:currentBookIds,updatedAt:nowISO()});
     }
   }
   earned.forEach((info, id) => {
