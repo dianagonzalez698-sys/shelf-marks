@@ -7570,50 +7570,47 @@ body.canvas-editing .canvas-panel .canvas-selection-format select {
 }
 
 
-/* Design Mode — unified typography across the entire workspace.
-   Use the actual class hooks rendered by the editor (.canvas-panel/.canvas-toolbar).
-   This styles the full editor chrome, not the selected page content. */
-html body.canvas-editing .canvas-panel,
-html body.canvas-editing .canvas-toolbar {
+/* Design Mode — consistent soft editorial serif typography across all editor chrome.
+   Support both the editor's ID hooks and class hooks. */
+html body.canvas-editing :is(#canvas-panel,.canvas-panel,#canvas-toolbar,.canvas-toolbar) {
   font-family: var(--f-body, "EB Garamond", Georgia, serif) !important;
   font-size: 13px !important;
   line-height: 1.4 !important;
   letter-spacing: .01em !important;
 }
-html body.canvas-editing .canvas-panel :is(*:not(.canvas-inline-text):not(.canvas-inline-text *)),
-html body.canvas-editing .canvas-toolbar :is(*) {
+html body.canvas-editing :is(#canvas-panel,.canvas-panel,#canvas-toolbar,.canvas-toolbar) :is(*:not(.canvas-inline-text):not(.canvas-inline-text *)) {
   font-family: var(--f-body, "EB Garamond", Georgia, serif) !important;
 }
-html body.canvas-editing .canvas-panel :is(label,p,small,summary,.canvas-panel-hint,.canvas-live-dot) {
+html body.canvas-editing :is(#canvas-panel,.canvas-panel) :is(label,p,small,summary,.canvas-panel-hint,.canvas-live-dot) {
   font-size: 13px !important;
   line-height: 1.4 !important;
   font-weight: 400 !important;
 }
-html body.canvas-editing .canvas-panel :is(h1,h2,h3,h4,.canvas-panel-head strong) {
+html body.canvas-editing :is(#canvas-panel,.canvas-panel) :is(h1,h2,h3,h4,.canvas-panel-head strong) {
   font-family: var(--f-body, "EB Garamond", Georgia, serif) !important;
   font-size: 17px !important;
   line-height: 1.2 !important;
   font-weight: 500 !important;
   letter-spacing: .015em !important;
 }
-html body.canvas-editing .canvas-panel :is(button,input,select,textarea) {
+html body.canvas-editing :is(#canvas-panel,.canvas-panel) :is(button,input,select,textarea) {
   font-family: var(--f-body, "EB Garamond", Georgia, serif) !important;
   font-size: 13px !important;
   line-height: 1.3 !important;
 }
-html body.canvas-editing .canvas-panel .canvas-panel-tabs button {
+html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-panel-tabs button {
   font-size: 14px !important;
   font-weight: 500 !important;
   padding: 7px 5px !important;
   min-height: 34px !important;
 }
-html body.canvas-editing .canvas-toolbar :is(button,.canvas-toolbar-title,.canvas-save-state) {
+html body.canvas-editing :is(#canvas-toolbar,.canvas-toolbar) :is(button,.canvas-toolbar-title,.canvas-save-state) {
   font-size: 12px !important;
   line-height: 1.25 !important;
   font-weight: 500 !important;
 }
-html body.canvas-editing .canvas-panel .canvas-inline-text {
-  font-family: var(--f-body, "EB Garamond", Georgia, serif);
+html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
+  font-family: var(--f-body, "EB Garamond", Georgia, serif) !important;
   font-size: 1.2rem !important;
   line-height: 1.5 !important;
 }
