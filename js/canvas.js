@@ -886,9 +886,22 @@ function paintPanel() {
     panel.querySelectorAll('.canvas-selection-format button').forEach(button =>
       button.addEventListener('mousedown', e => e.preventDefault()));
     const inlineFont = panel.querySelector('#canvas-selection-font');
-    inlineFont.onchange = () => { if (inlineFont.value) applySelectionStyle({ fontFamily:inlineFont.value }); inlineFont.value = ''; };
     const inlineSize = panel.querySelector('#canvas-selection-size');
-    inlineSize.onchange = () => { if (inlineSize.value) applySelectionStyle({ fontSize:inlineSize.value+'%' }); inlineSize.value = ''; };
+    // Native selects take focus before firing change, which can collapse the
+    // browser's selection in the contenteditable. Capture the exact range
+    // before the control opens so individual-word styling always targets it.
+    [inlineFont, inlineSize, panel.querySelector('#canvas-selection-color')].filter(Boolean)
+      .forEach(control => control.addEventListener('mousedown', rememberSelection));
+    inlineFont.onchange = () => {
+      const value = inlineFont.value;
+      if (value) applySelectionStyle({ fontFamily:value });
+      inlineFont.value = '';
+    };
+    inlineSize.onchange = () => {
+      const value = inlineSize.value;
+      if (value) applySelectionStyle({ fontSize:value+'%' });
+      inlineSize.value = '';
+    };
     // Use the native rich-text toggle so an already-bold selection becomes
     // regular again. The toolbar and ⌘B / Ctrl+B share exactly one action.
     const toggleSelectionBold = () => {
