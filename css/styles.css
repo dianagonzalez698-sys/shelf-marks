@@ -7513,3 +7513,58 @@ body.is-public .tabbar .tab[aria-current="page"] { color:var(--nav-highlight)!im
   line-height: 1.12;
   letter-spacing: -.015em;
 }
+
+
+/* Design Mode refinement: compact chrome, compact editor, readable text. */
+body.canvas-editing .canvas-toolbar {
+  min-height: 43px !important;
+  padding: 6px 14px !important;
+  gap: 7px !important;
+}
+body.canvas-editing .canvas-toolbar-title {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  letter-spacing: .09em !important;
+}
+body.canvas-editing .canvas-save-state {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
+body.canvas-editing .canvas-toolbar button {
+  min-height: 32px !important;
+  padding: 5px 10px !important;
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+}
+body.canvas-editing .canvas-panel {
+  font-size: 13px !important;
+}
+body.canvas-editing .canvas-panel .canvas-panel-tabs {
+  margin-bottom: 12px !important;
+}
+body.canvas-editing .canvas-panel .canvas-panel-tabs button {
+  min-height: 36px !important;
+  padding: 6px 4px !important;
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+}
+body.canvas-editing .canvas-panel .canvas-inline-text {
+  min-height: 120px !important;
+  max-height: 155px !important;
+  padding: 12px !important;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+body.canvas-editing .canvas-panel .canvas-selection-format > label {
+  font-size: 12px !important;
+}
+body.canvas-editing .canvas-panel .canvas-selection-format select {
+  min-height: 34px !important;
+  font-size: 13px !important;
+}
+@media (max-width: 850px) {
+  body.canvas-editing .canvas-panel .canvas-inline-text {
+    min-height: 100px !important;
+    max-height: 125px !important;
+  }
+}
