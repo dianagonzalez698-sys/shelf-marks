@@ -854,8 +854,8 @@ function paintPanel() {
     input.addEventListener('mouseup', rememberSelection);
     input.addEventListener('keyup', rememberSelection);
     input.addEventListener('touchend', rememberSelection);
-    document.addEventListener('pointerup', rememberSelection, true);
-    document.addEventListener('keyup', rememberSelection, true);
+    document.addEventListener('pointerup', rememberSelection, { capture:true, signal:inlineTextSelectionController.signal });
+    document.addEventListener('keyup', rememberSelection, { capture:true, signal:inlineTextSelectionController.signal });
     document.addEventListener('selectionchange', () => {
       // Keep tracking selections inside the text editor even after a font,
       // size or colour control takes focus. Browsers often move focus away
