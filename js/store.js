@@ -83,7 +83,12 @@ export function open() {
     };
     request.onsuccess = () => {
       const db = request.result;
-      db.onversionchange = () => db.close();
+      db.onversionchange = () => {
+        // A newer tab/version may upgrade the database. Close this connection
+        // and clear the cached promise so the next operation can reopen it.
+        db.close();
+        if (dbPromise) dbPromise = null;
+      };
       resolve(db);
     };
     request.onerror = () => {
