@@ -32,7 +32,7 @@ export function notebookView() {
           <span class="lit-entry-number">${String(i+1).padStart(2,'0')} / ${esc(kindLabel(e.kind))}</span>
           <h2>${esc(e.title || 'Untitled entry')}</h2>
           <p>${esc(excerpt(e.body))}${e.body?.length > 190 ? '…' : ''}</p>
-          <span class="lit-entry-foot">${esc(bookName(e.bookId) || dateLabel(e.updatedAt))}<span>Read & edit ↗</span></span>
+          <span class="lit-entry-foot">${esc(bookName(e.bookId) || dateLabel(e.entryDate || e.updatedAt))}<span>Read & edit ↗</span></span>
         </a>`).join('')}</div>` : `<div class="lit-empty-writing"><span class="lit-flourish">❧</span>
         <h2>Begin anywhere.</h2><p>A sentence from a novel, a thought you don't want to lose, or a page of your own.</p>
         <a href="#/notebook/new">Write your first entry ↗</a></div>`}
@@ -62,7 +62,7 @@ export function notebookView() {
 export function notebookEntryView({id}) {
   const existing = id !== 'new' ? notebook.get(id) : null;
   if (id !== 'new' && !existing) return { title: 'Not found', html: '<div class="empty"><h2>Entry not found</h2><a href="#/notebook">Back to notebook</a></div>' };
-  const item = existing || {kind:'reflection',title:'',body:'',bookId:''};
+  const item = existing || {kind:'diary',title:'',body:'',bookId:'',entryDate:new Date().toISOString().slice(0,10)};
   const leftWriting = item.bodyLeft ?? item.body ?? '';
   const rightWriting = item.bodyRight ?? '';
   const initialTabs = Array.from({length:6}, (_,i) => ({label:String(i+1).padStart(2,'0'), left:i === 0 ? leftWriting : '', right:i === 0 ? rightWriting : '', ...(item.journalTabs?.[i] || {})}));
@@ -93,7 +93,8 @@ export function notebookEntryView({id}) {
         <div class="lit-form-row"><label>ENTRY TYPE<select name="kind">${notebook.KINDS.map(([key,name]) => `<option value="${key}" ${item.kind === key ? 'selected' : ''}>${name}</option>`).join('')}</select></label>
         <label>BOOK (OPTIONAL)<select name="bookId"><option value="">Not tied to a book</option>${state.books.map(b => `<option value="${attr(b.id)}" ${item.bookId === b.id ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select></label></div>
         <p class="hint" id="linked-journal-hint">${item.bookId ? `Writing about this book? <a href="#/book/${encodeURIComponent(item.bookId)}">Open its reading journal ↗</a>` : 'Writing a book review or tracking a reading challenge? You can do that in the book’s reading journal.'}</p>
-        <label>TITLE<input name="title" required maxlength="180" placeholder="Give this piece a title…" value="${attr(item.title)}"></label>
+        <label class="lit-entry-title">TITLE <span class="lit-title-optional">OPTIONAL</span><input name="title" maxlength="180" placeholder="Give this piece a title…" value="${attr(item.title)}"></label>
+        <label class="lit-entry-date">DATE<input name="entryDate" type="date" value="${attr(item.entryDate || (item.createdAt ? new Date(item.createdAt).toISOString().slice(0,10) : new Date().toISOString().slice(0,10)))}"></label>
         <label class="lit-left-writing"><span class="visually-hidden">First page</span><textarea name="bodyLeft" rows="12" placeholder="Begin anywhere…">${esc(leftWriting)}</textarea></label>
         <label class="lit-right-writing"><span class="visually-hidden">Facing page</span><textarea name="bodyRight" rows="16" placeholder="Continue your thoughts…">${esc(rightWriting)}</textarea><span class="lit-running-word-count" id="lit-running-word-count" aria-live="polite">0 words</span></label>
         <div class="lit-form-actions"><span id="lit-draft-status" role="status" aria-live="polite">Draft kept in this tab until you save.</span><button class="lit-primary-action" type="submit">Save entry ↗</button></div>
@@ -103,7 +104,7 @@ export function notebookEntryView({id}) {
       const form = root.querySelector('#lit-entry-form');
       const status = root.querySelector('#lit-draft-status');
       const draftKey = `dlp:notebook-draft:${existing?.id || 'new'}`;
-      const fields = ['kind', 'bookId', 'title'];
+      const fields = ['kind', 'bookId', 'title', 'entryDate'];
       let journalTabs = initialTabs.map(page => ({...page}));
       let journalDesign = {...initialDesign};
       let activeTab = 0;
@@ -130,7 +131,7 @@ export function notebookEntryView({id}) {
         updateWordCount();
       };
       try {
-        const draft = JSON.parse(sessionStorage.getItem(draftKey) || 'null');
+        const draft = JSON.parse(localStorage.getItem(draftKey) || 'null');
         const savedAt = existing?.updatedAt ? new Date(existing.updatedAt).getTime() : 0;
         if (draft && draft.at > savedAt && Date.now() - draft.at < 30 * 86400000) {
           fields.forEach(key => { if (typeof draft[key] === 'string') form.elements[key].value = draft[key]; });
@@ -167,8 +168,8 @@ export function notebookEntryView({id}) {
         captureSpread();
         updateWordCount();
         try {
-          sessionStorage.setItem(draftKey, JSON.stringify({at:Date.now(), ...Object.fromEntries(fields.map(key => [key,form.elements[key].value])),journalTabs,journalDesign,activeTab}));
-          status.textContent = 'Draft kept in this tab. Save when ready.';
+          localStorage.setItem(draftKey, JSON.stringify({at:Date.now(), ...Object.fromEntries(fields.map(key => [key,form.elements[key].value])),journalTabs,journalDesign,activeTab}));
+          status.textContent = 'Draft saved on this device. Save entry when ready.';
         } catch (_) { status.textContent = 'Draft storage unavailable. Please save your entry.'; }
       };
       root.querySelectorAll('[data-journal-design]').forEach(input => input.addEventListener('input', () => {
@@ -234,8 +235,8 @@ export function notebookEntryView({id}) {
         try {
           captureSpread();
           const body = journalTabs.flatMap(page => [page.left.trimEnd(),page.right.trimStart()]).filter(Boolean).join('\n\n');
-          const saved = await notebook.save({...(existing ? {id: existing.id} : {}),title:form.elements.title.value.trim(),body,bodyLeft:journalTabs[0].left,bodyRight:journalTabs[0].right,journalTabs,journalDesign,kind:form.elements.kind.value,bookId:form.elements.bookId.value});
-          try { sessionStorage.removeItem(draftKey); } catch (_) { /* entry is already saved */ }
+          const saved = await notebook.save({...(existing ? {id: existing.id} : {}),title:form.elements.title.value.trim(),body,bodyLeft:journalTabs[0].left,bodyRight:journalTabs[0].right,journalTabs,journalDesign,kind:form.elements.kind.value,bookId:form.elements.bookId.value,entryDate:form.elements.entryDate.value || new Date().toISOString().slice(0,10)});
+          try { localStorage.removeItem(draftKey); } catch (_) { /* entry is already saved */ }
           toast('Your writing is saved.', 'good');
           navigate(`/notebook/${encodeURIComponent(saved.id)}`);
         } catch (_) { toast('Could not save your writing.', 'bad'); btn.disabled = false; }
