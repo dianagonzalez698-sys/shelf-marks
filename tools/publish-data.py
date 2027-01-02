@@ -458,14 +458,35 @@ def main():
         actual_paths = {"./assets/published/" + name for name in os.listdir(images_dir)}
         if extracted_paths != actual_paths:
             sys.exit("ERROR: published image paths and generated files do not match.")
-        for rel in (OUT_IMAGES, OUT_DATA, OUT_THEME):
-            dest = os.path.join(args.repo, rel)
-            os.makedirs(os.path.dirname(dest), exist_ok=True)
-            if os.path.isdir(dest):
-                shutil.rmtree(dest)
-            if os.path.isfile(dest):
-                os.remove(dest)
-            shutil.move(os.path.join(output_root, rel), dest)
+        # Replace the three public outputs as one recoverable operation.
+        # Keep the previous versions in the staging directory until every new
+        # output has moved successfully; restore them if any move fails.
+        rollback_root = os.path.join(output_root, "__rollback__")
+        os.makedirs(rollback_root, exist_ok=True)
+        moved_old = []
+        moved_new = []
+        try:
+            for index, rel in enumerate((OUT_IMAGES, OUT_DATA, OUT_THEME)):
+                dest = os.path.join(args.repo, rel)
+                staged = os.path.join(output_root, rel)
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                previous = os.path.join(rollback_root, str(index))
+                if os.path.exists(dest):
+                    shutil.move(dest, previous)
+                    moved_old.append((previous, dest))
+                shutil.move(staged, dest)
+                moved_new.append(dest)
+        except Exception:
+            for dest in reversed(moved_new):
+                if os.path.isdir(dest):
+                    shutil.rmtree(dest)
+                elif os.path.exists(dest):
+                    os.remove(dest)
+            for previous, dest in reversed(moved_old):
+                if os.path.exists(previous):
+                    os.makedirs(os.path.dirname(dest), exist_ok=True)
+                    shutil.move(previous, dest)
+            raise
         print('Privacy-filtered public files generated. Review in a fresh public preview before pushing.')
     staging.cleanup()
 
