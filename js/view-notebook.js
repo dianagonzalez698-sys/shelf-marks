@@ -8,7 +8,7 @@ import { renderSections } from './sections.js';
 
 const excerpt = (value, limit = 190) => String(value || '').replace(/\s+/g, ' ').slice(0, limit);
 const kindLabel = (kind) => notebook.KINDS.find(x => x[0] === kind)?.[1] || 'Journal entry';
-const dateLabel = (s) => s ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(s)) ? `${s}T12:00:00` : s).toLocaleDateString(undefined, {month:'long', day:'numeric', year:'numeric'}) : '';
+const dateLabel = (s) => s ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(s)) ? `${s}T12:00:00` : s).toLocaleDateString(undefined, {month:'long', day:'numeric', year:'numeric'}) : '';\nconst localDateInputValue = (date = new Date()) => { const year = date.getFullYear(); const month = String(date.getMonth() + 1).padStart(2, '0'); const day = String(date.getDate()).padStart(2, '0'); return `${year}-${month}-${day}`; };
 const bookName = (id) => state.books.find(b => b.id === id)?.title || '';
 const CARD_PAPERS = [['default','Original paper'],['ivory','Soft ivory'],['rose','Blush parchment'],['sage','Muted sage'],['blue','Pale blue'],['plain','No texture']];
 const cardPaperStyle = (entry) => {
@@ -119,7 +119,7 @@ export function notebookView() {
 export function notebookEntryView({id}) {
   const existing = id !== 'new' ? notebook.get(id) : null;
   if (id !== 'new' && !existing) return { title: 'Not found', html: '<div class="empty"><h2>Entry not found</h2><a href="#/notebook">Back to notebook</a></div>' };
-  const item = existing || {kind:'diary',title:'',body:'',bookId:'',entryDate:new Date().toISOString().slice(0,10)};
+  const item = existing || {kind:'diary',title:'',body:'',bookId:'',entryDate:localDateInputValue()};
   const leftWriting = item.bodyLeft ?? item.body ?? '';
   const rightWriting = item.bodyRight ?? '';
   const initialTabs = Array.from({length:6}, (_,i) => ({label:String(i+1).padStart(2,'0'), left:i === 0 ? leftWriting : '', right:i === 0 ? rightWriting : '', ...(item.journalTabs?.[i] || {})}));
@@ -164,7 +164,7 @@ export function notebookEntryView({id}) {
             <label>BOOK (OPTIONAL)<select name="bookId"><option value="">Not tied to a book</option>${state.books.map(b => `<option value="${attr(b.id)}" ${item.bookId === b.id ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select></label>
           </div>
           <label class="lit-entry-title">TITLE <span class="lit-title-optional">OPTIONAL</span><input name="title" maxlength="180" placeholder="Give this piece a title…" value="${attr(item.title)}"></label>
-          <label class="lit-entry-date">DATE<input name="entryDate" type="date" value="${attr(item.entryDate || (item.createdAt ? new Date(item.createdAt).toISOString().slice(0,10) : new Date().toISOString().slice(0,10)))}"></label>
+          <label class="lit-entry-date">DATE<input name="entryDate" type="date" value="${attr(item.entryDate || (item.createdAt ? localDateInputValue(new Date(item.createdAt)) : new Date().toISOString().slice(0,10)))}"></label>
           <p class="hint" id="linked-journal-hint" ${item.bookId ? '' : 'hidden'}>${item.bookId ? `Writing about this book? <a href="#/book/${encodeURIComponent(item.bookId)}">Open its reading journal ↗</a>` : ''}</p>
           <div class="lit-journal-frontispiece" data-journal-frontispiece hidden><h2><span data-intro-title>${esc(initialDesign.introTitle)}</span><br><em data-intro-emphasis>${esc(initialDesign.introEmphasis)}</em></h2><p data-intro-caption>${esc(initialDesign.introCaption)}</p></div>
         </div>
