@@ -7845,8 +7845,8 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
 .literary-notebook {
   width:100%;
   max-width:none;
-  margin:0;
-  padding:24px clamp(18px,3vw,48px) 64px;
+  margin:-42px 0 0;
+  padding:8px clamp(18px,3vw,48px) 64px;
 }
 .literary-notebook .lit-page-heading {
   text-align:left;
