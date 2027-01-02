@@ -203,6 +203,12 @@ export function settingsView() {
       /* One-click publish — local authenticated Studio only. */
       root.querySelector('#do-publish').onclick = async (e) => {
         const btn=e.currentTarget;
+        // Do not build a public snapshot from in-memory defaults after a
+        // failed IndexedDB read; that could overwrite a complete live journal.
+        if (!state.ready || state.storageError) {
+          openSheet(`<h2>Publishing stopped</h2><p class="small muted">Shelf Marks could not confirm that all of your local data loaded successfully. Reload the Studio and resolve the storage warning before publishing. Nothing was sent.</p><button class="btn btn-block" type="button" data-close>Close</button>`);
+          return;
+        }
         const approved=await confirmSheet({title:'Publish to the web?',body:'Your public books, challenges and design will be updated. Private notes and Notebook entries remain excluded.',confirm:'Publish now'});
         if(!approved) return;
         btn.disabled=true;
