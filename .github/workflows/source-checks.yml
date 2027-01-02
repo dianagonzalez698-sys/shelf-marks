@@ -1,0 +1,38 @@
+name: Shelf Marks checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Check JavaScript module syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            node --input-type=module --check < "$file"
+          done < <(find js -type f -name '*.js' -print0)
+          node --check sw.js
+      - name: Install publisher test dependency
+        run: python -m pip install Pillow
+      - name: Install IndexedDB test dependency
+        run: npm install --no-save --no-package-lock fake-indexeddb
+      - name: Check IndexedDB atomicity test syntax
+        run: node --check tests/store-atomicity.test.mjs
+      - name: Run IndexedDB atomicity tests
+        run: node --experimental-default-type=module tests/store-atomicity.test.mjs
+      - name: Check Python publisher and test syntax
+        run: python -m py_compile tools/publish-data.py tests/test_publish_data.py
+      - name: Run publishing privacy regression tests
+        run: python -m unittest discover -s tests -v

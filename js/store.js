@@ -83,7 +83,12 @@ export function open() {
     };
     request.onsuccess = () => {
       const db = request.result;
-      db.onversionchange = () => db.close();
+      db.onversionchange = () => {
+        // A newer tab/version may upgrade the database. Close this connection
+        // and clear the cached promise so the next operation can reopen it.
+        db.close();
+        if (dbPromise) dbPromise = null;
+      };
       resolve(db);
     };
     request.onerror = () => {
@@ -157,6 +162,39 @@ export async function putMany(storeName, values) {
   if (!values.length) return 0;
   await run(storeName, 'readwrite', (s) => { values.forEach((v) => s.put(v)); });
   return values.length;
+}
+
+/**
+ * Commit writes across multiple stores in one IndexedDB transaction.
+ * If any write fails, IndexedDB aborts the whole transaction.
+ */
+export async function putManyAcross(groups) {
+  if (readOnly) return 0;
+  const valid = (groups || []).filter((g) => g && Array.isArray(g.values) && g.values.length);
+  if (!valid.length) return 0;
+  const names = [...new Set(valid.map((g) => g.storeName))];
+  const db = await open();
+  return new Promise((resolve, reject) => {
+    let tx;
+    try {
+      tx = db.transaction(names, 'readwrite');
+      for (const group of valid) {
+        const target = tx.objectStore(group.storeName);
+        for (const value of group.values) target.put(value);
+      }
+    } catch (err) {
+      try { if (tx) tx.abort(); } catch (_) {}
+      reportError(friendly(err), err);
+      reject(err);
+      return;
+    }
+    tx.oncomplete = () => resolve(valid.reduce((n, g) => n + g.values.length, 0));
+    tx.onerror = tx.onabort = () => {
+      const err = tx.error || new Error('multi-store transaction failed');
+      reportError(friendly(err), err);
+      reject(err);
+    };
+  });
 }
 
 export async function remove(storeName, id) {

@@ -357,11 +357,54 @@ def verify_public_snapshot(source, public):
         raise ValueError('Public artwork reference check failed')
 
 
+def count_reductions(current, candidate, keys=("books", "challenges", "unlocks", "words", "layouts", "canvas")):
+    """Return public collection count decreases without assuming fixed totals."""
+    reductions = {}
+    for key in keys:
+        old_rows = current.get(key, [])
+        new_rows = candidate.get(key, [])
+        if isinstance(old_rows, list) and isinstance(new_rows, list) and len(new_rows) < len(old_rows):
+            reductions[key] = (len(old_rows), len(new_rows))
+    return reductions
+
+
+def replace_public_outputs(output_root, repo_root, paths=(OUT_IMAGES, OUT_DATA, OUT_THEME)):
+    """Replace staged outputs and restore prior outputs if any move fails."""
+    rollback_root = os.path.join(output_root, "__rollback__")
+    os.makedirs(rollback_root, exist_ok=True)
+    moved_old = []
+    attempted_new = []
+    try:
+        for index, rel in enumerate(paths):
+            dest = os.path.join(repo_root, rel)
+            staged = os.path.join(output_root, rel)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            previous = os.path.join(rollback_root, str(index))
+            if os.path.exists(dest):
+                shutil.move(dest, previous)
+                moved_old.append((previous, dest))
+            attempted_new.append(dest)
+            shutil.move(staged, dest)
+    except Exception:
+        for dest in reversed(attempted_new):
+            if os.path.isdir(dest):
+                shutil.rmtree(dest)
+            elif os.path.exists(dest):
+                os.remove(dest)
+        for previous, dest in reversed(moved_old):
+            if os.path.exists(previous):
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                shutil.move(previous, dest)
+        raise
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("backup")
     ap.add_argument("--repo", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--allow-count-reduction", action="store_true",
+                    help="allow public collection counts to decrease versus the currently published snapshot")
     args = ap.parse_args()
 
     with open(args.backup, "r", encoding="utf-8") as fh:
@@ -374,6 +417,21 @@ def main():
     backup = public_snapshot(source)
     verify_public_snapshot(source, backup)
     print("Privacy check passed: private writing and private-only artwork excluded.")
+
+    # Protect the live copy from an accidentally incomplete export. Intentional
+    # deletions remain possible, but require an explicit command-line opt-in.
+    current_path = os.path.join(args.repo, OUT_DATA)
+    if os.path.isfile(current_path) and not args.allow_count_reduction:
+        try:
+            with open(current_path, "r", encoding="utf-8") as fh:
+                current = json.load(fh)
+        except Exception as err:
+            sys.exit(f"ERROR: cannot verify the currently published snapshot: {err}")
+        reductions = count_reductions(current, backup)
+        if reductions:
+            details = ", ".join(f"{key}: {old} -> {new}" for key, (old, new) in reductions.items())
+            sys.exit("ERROR: public record counts would decrease (" + details +
+                     "). Verify the export; if intentional, rerun with --allow-count-reduction.")
 
     # Generate into a temporary directory OUTSIDE the repository. Do not
     # replace the old files until all privacy and conversion checks pass.
@@ -434,14 +492,7 @@ def main():
         actual_paths = {"./assets/published/" + name for name in os.listdir(images_dir)}
         if extracted_paths != actual_paths:
             sys.exit("ERROR: published image paths and generated files do not match.")
-        for rel in (OUT_IMAGES, OUT_DATA, OUT_THEME):
-            dest = os.path.join(args.repo, rel)
-            os.makedirs(os.path.dirname(dest), exist_ok=True)
-            if os.path.isdir(dest):
-                shutil.rmtree(dest)
-            if os.path.isfile(dest):
-                os.remove(dest)
-            shutil.move(os.path.join(output_root, rel), dest)
+        replace_public_outputs(output_root, args.repo)
         print('Privacy-filtered public files generated. Review in a fresh public preview before pushing.')
     staging.cleanup()
 

@@ -23,7 +23,8 @@ export function toast(message, kind = '', ms = 3200) {
   if (!host) return;
   const div = document.createElement('div');
   div.className = `toast ${kind}`.trim();
-  div.innerHTML = message;
+  // Toasts are plain text. Never interpret caller-controlled error messages as HTML.
+  div.textContent = String(message ?? '');
   host.appendChild(div);
   setTimeout(() => {
     div.style.transition = 'opacity .25s ease';

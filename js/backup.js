@@ -14,6 +14,9 @@ import * as notebook from './notebook.js';
 export const SCHEMA = 1;
 
 export function buildBackup() {
+  if (!state.ready || state.storageError) {
+    throw new Error('Local storage has not loaded cleanly. Resolve the storage warning before creating a backup.');
+  }
   return {
     app: 'shelf-marks',
     schema: SCHEMA,
@@ -125,10 +128,33 @@ export function parseBackup(text) {
   if (data.schema && Number(data.schema) > SCHEMA) {
     throw new Error('That backup was made by a newer version of Shelf Marks. Update this device first.');
   }
+  // Validate every collection before touching IndexedDB. Older backups may
+  // omit optional collections, but a present collection must be well-formed.
+  for (const key of ['books', 'challenges', 'unlocks', 'images', 'assets', 'layouts', 'canvas', 'notebook', 'words']) {
+    if (data[key] !== undefined && !Array.isArray(data[key])) {
+      throw new Error(`That backup has an invalid ${key} collection.`);
+    }
+    for (const row of data[key] || []) {
+      if (!row || typeof row !== 'object' || Array.isArray(row) || typeof row.id !== 'string' || !row.id.trim()) {
+        throw new Error(`That backup contains an invalid record in ${key}.`);
+      }
+    }
+  }
+  for (const key of ['settings', 'theme', 'settingsTextStyles']) {
+    if (data[key] !== undefined && (!data[key] || typeof data[key] !== 'object' || Array.isArray(data[key]))) {
+      throw new Error(`That backup has invalid ${key} data.`);
+    }
+  }
   return data;
 }
 
 export async function importBackup(text) {
+  // Never merge into a partial in-memory snapshot. A failed IndexedDB read
+  // can otherwise make an import treat existing records as absent and write
+  // an incomplete view back over the user's real collection.
+  if (!state.ready || state.storageError) {
+    throw new Error('Local storage has not loaded cleanly. Reload the Studio and resolve the storage warning before importing a backup.');
+  }
   const data = parseBackup(text);
 
   const assetRows = mergeCollection(data.assets, assets.snapshot(), 'assets');
@@ -141,9 +167,10 @@ export async function importBackup(text) {
   const unlocks = mergeCollection(data.unlocks, state.unlocks, 'unlocks');
   const images = mergeCollection(data.images, [...state.images.values()], 'images');
 
-  for (const group of [books, challenges, unlocks, images, assetRows, layoutRows, canvasRows, notebookRows, words]) {
-    if (group.writes.length) await store.putMany(group.storeName, group.writes);
-  }
+  // All collection writes share one transaction: a quota or write failure
+  // aborts the complete collection import rather than leaving a partial merge.
+  await store.putManyAcross([books, challenges, unlocks, images, assetRows, layoutRows, canvasRows, notebookRows, words]
+    .map((group) => ({ storeName: group.storeName, values: group.writes })));
   assets.adoptMany(assetRows.merged);
   layout.adoptMany(layoutRows.merged);
   canvas.adoptMany(canvasRows.merged);

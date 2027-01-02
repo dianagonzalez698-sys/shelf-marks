@@ -2,7 +2,7 @@
    Network-first on purpose: when you're online you always get the current
    version, and the cache is only a fallback when you're not. */
 
-const VERSION = 'lit-picks-v111';
+const VERSION = 'lit-picks-v112';
 const SHELL = [
   './',
   './index.html',
@@ -46,6 +46,14 @@ const SHELL = [
   './js/sections.js',
   './js/layout.js',
   './js/frames.js',
+  './js/book-decor.js',
+  './js/canvas.js',
+  './js/edit-page.js',
+  './js/notebook.js',
+  './js/view-book-detail.js',
+  './js/view-collections.js',
+  './js/view-notebook.js',
+  './js/view-words.js',
   './js/published.js',
   // The published journal itself. Precaching it means a visitor who loses
   // signal still has the site; the fetch handler revalidates when online, so
