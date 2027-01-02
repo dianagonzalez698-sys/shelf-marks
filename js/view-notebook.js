@@ -133,7 +133,7 @@ export function notebookEntryView({id}) {
         <label class="lit-entry-title">TITLE <span class="lit-title-optional">OPTIONAL</span><input name="title" maxlength="180" placeholder="Give this piece a title…" value="${attr(item.title)}"></label>
         <label class="lit-entry-date">DATE<input name="entryDate" type="date" value="${attr(item.entryDate || (item.createdAt ? new Date(item.createdAt).toISOString().slice(0,10) : new Date().toISOString().slice(0,10)))}"></label>
         <label class="lit-left-writing"><span class="visually-hidden">First page</span><textarea name="bodyLeft" rows="12" placeholder="Begin anywhere…">${esc(leftWriting)}</textarea></label>
-        <label class="lit-right-writing"><span class="visually-hidden">Facing page</span><textarea name="bodyRight" rows="16" placeholder="Continue your thoughts…">${esc(rightWriting)}</textarea><span class="lit-running-word-count" id="lit-running-word-count" aria-live="polite">0 words</span></label>
+        <label class="lit-right-writing"><span class="visually-hidden">Facing page</span><textarea name="bodyRight" rows="16" placeholder="Continue your thoughts…">${esc(rightWriting)}</textarea></label>
         <div class="lit-writing-bottom-bar">
           <span class="lit-bottom-word-count" id="lit-running-word-count" aria-live="polite">0 words</span>
           <span class="lit-bottom-save-status" id="lit-draft-status" role="status" aria-live="polite">Your draft autosaves on this device.</span>
