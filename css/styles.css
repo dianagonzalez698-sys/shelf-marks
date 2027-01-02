@@ -7668,3 +7668,9 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
   .lit-notebook-filters button { font-size:.82rem; }
   .lit-writing-bottom-bar { gap:10px 14px; }
 }
+
+
+.lit-writing-card-wrap { position:relative; min-width:0; }
+.lit-writing-card-wrap > .lit-writing-card { display:block; height:100%; }
+.lit-entry-favorite { position:absolute; top:12px; right:12px; z-index:2; width:34px; height:34px; display:grid; place-items:center; border:1px solid var(--c-rule-strong); border-radius:50%; background:var(--c-bg); color:var(--c-ink-soft); font:1.15rem var(--f-body); cursor:pointer; }
+.lit-entry-favorite:hover,.lit-entry-favorite.is-favorite { color:var(--c-accent); border-color:var(--c-accent); }
