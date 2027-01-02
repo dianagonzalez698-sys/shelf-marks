@@ -7794,3 +7794,42 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
   .lit-open-journal #linked-journal-hint { grid-column:1; grid-row:6; padding:8px 20px 14px; }
   .lit-open-journal .lit-writing-bottom-bar { grid-column:1; grid-row:7; padding:12px 16px; }
 }
+
+
+/* Desktop-first writing ergonomics: use the available screen width before
+   spending vertical space. The notebook should feel like a wide desk, not a
+   tall mobile form. */
+@media (min-width:851px) {
+  .lit-writing-form {
+    width:min(calc(100vw - 56px), 1760px);
+    max-width:none;
+    margin-inline:auto;
+  }
+  .lit-writing-form form.lit-open-journal {
+    width:100%;
+    min-height:0;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto auto minmax(360px, min(54vh, 620px)) auto;
+  }
+  .lit-open-journal .lit-left-writing,
+  .lit-open-journal .lit-right-writing {
+    min-width:0;
+    padding-top:8px;
+    padding-bottom:16px;
+  }
+  .lit-open-journal .lit-left-writing { padding-left:clamp(24px,2.2vw,42px); padding-right:clamp(20px,2vw,36px); }
+  .lit-open-journal .lit-right-writing { padding-left:clamp(20px,2vw,36px); padding-right:clamp(24px,2.2vw,42px); }
+  .lit-open-journal .lit-left-writing textarea,
+  .lit-open-journal .lit-right-writing textarea {
+    min-height:360px;
+    height: min(54vh,620px);
+    max-height: min(66vh,760px);
+    resize:vertical;
+    line-height:1.72;
+  }
+  .lit-open-journal .lit-form-row { padding-inline:clamp(22px,2vw,36px); }
+  .lit-open-journal #linked-journal-hint { padding-inline:clamp(22px,2vw,36px); }
+  .lit-open-journal .lit-entry-title { padding-inline:clamp(26px,2.4vw,44px); }
+  .lit-open-journal .lit-entry-date { padding-inline:clamp(26px,2.4vw,44px); }
+  .lit-open-journal .lit-writing-bottom-bar { min-height:58px; }
+}
