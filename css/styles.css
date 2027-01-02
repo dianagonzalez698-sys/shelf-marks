@@ -8853,3 +8853,74 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
     min-height:260px;
   }
 }
+
+
+/* Notebook archive card typography: normalize the title, excerpt and footer
+   so saved entries share one visual rhythm regardless of source line breaks
+   or excerpt length. */
+.literary-notebook .lit-writing-grid {
+  align-items:stretch !important;
+  grid-auto-rows:1fr !important;
+}
+.literary-notebook .lit-writing-grid > .lit-writing-card-wrap {
+  display:flex !important;
+  align-items:stretch !important;
+}
+.literary-notebook .lit-writing-grid .lit-writing-card-wrap > .lit-writing-card {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  height:100% !important;
+  min-height:500px !important;
+  padding:clamp(30px,3vw,46px) !important;
+  box-sizing:border-box !important;
+}
+.literary-notebook .lit-writing-grid .lit-writing-card .lit-entry-number {
+  display:block;
+  min-height:1.5em;
+  line-height:1.5;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.literary-notebook .lit-writing-grid .lit-writing-card h2 {
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical !important;
+  -webkit-line-clamp:2 !important;
+  overflow:hidden !important;
+  min-height:2.2em !important;
+  max-height:2.2em !important;
+  margin:34px 0 18px !important;
+  line-height:1.1 !important;
+  overflow-wrap:anywhere;
+}
+.literary-notebook .lit-writing-grid .lit-writing-card > p {
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical !important;
+  -webkit-line-clamp:6 !important;
+  overflow:hidden !important;
+  height:9.9em !important;
+  min-height:9.9em !important;
+  max-height:9.9em !important;
+  margin:0 !important;
+  max-width:none !important;
+  line-height:1.65 !important;
+}
+.literary-notebook .lit-writing-grid .lit-writing-card .lit-entry-foot {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:12px !important;
+  margin-top:auto !important;
+  padding-top:24px !important;
+  min-height:3.5em;
+}
+@media (max-width:760px) {
+  .literary-notebook .lit-writing-grid .lit-writing-card-wrap > .lit-writing-card {
+    min-height:440px !important;
+    padding:28px !important;
+  }
+  .literary-notebook .lit-writing-grid .lit-writing-card h2 {
+    margin-top:26px !important;
+  }
+}
