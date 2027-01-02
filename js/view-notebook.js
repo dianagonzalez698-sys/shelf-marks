@@ -113,7 +113,7 @@ export function notebookEntryView({id}) {
         journalTabs[activeTab].right = form.elements.bodyRight.value;
       };
       const countWords = (value) => {
-        const words = String(value || '').trim().match(/\\S+/gu);
+        const words = String(value || '').trim().match(/\S+/gu);
         return words ? words.length : 0;
       };
       const updateWordCount = () => {
