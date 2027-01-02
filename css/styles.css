@@ -8148,3 +8148,76 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
   .lit-open-journal .lit-right-writing textarea { height:42vh; min-height:260px; }
   .lit-open-journal .lit-writing-bottom-bar { grid-column:1; grid-row:4; flex-wrap:wrap; }
 }
+
+
+/* Final Notebook spread geometry: the toolbar belongs at the foot of the
+   complete writing spread, not immediately after a collapsed text field. */
+.lit-writing-form form.lit-open-journal {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows:auto minmax(560px,1fr) auto;
+  min-height:760px;
+  height:auto;
+  align-content:stretch;
+  position:relative;
+  overflow:hidden;
+}
+.lit-open-journal .lit-writing-header {
+  grid-column:1/-1;
+  grid-row:1;
+  min-width:0;
+}
+.lit-open-journal .lit-left-writing,
+.lit-open-journal .lit-right-writing {
+  grid-row:2;
+  min-height:560px;
+  height:100%;
+  align-self:stretch;
+}
+.lit-open-journal .lit-left-writing { grid-column:1; }
+.lit-open-journal .lit-right-writing { grid-column:2; }
+.lit-open-journal .lit-left-writing textarea,
+.lit-open-journal .lit-right-writing textarea {
+  height:100%;
+  min-height:520px;
+  max-height:none;
+  resize:vertical;
+}
+.lit-open-journal .lit-writing-bottom-bar {
+  grid-column:1/-1;
+  grid-row:3;
+  position:relative;
+  align-self:end;
+  min-height:68px;
+}
+@media (max-width:900px) {
+  .lit-writing-form form.lit-open-journal {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto minmax(360px,1fr) minmax(360px,1fr) auto;
+    min-height:0;
+    height:auto;
+  }
+  .lit-open-journal .lit-writing-header {
+    grid-column:1;
+    grid-row:1;
+  }
+  .lit-open-journal .lit-left-writing {
+    grid-column:1;
+    grid-row:2;
+    min-height:360px;
+  }
+  .lit-open-journal .lit-right-writing {
+    grid-column:1;
+    grid-row:3;
+    min-height:360px;
+  }
+  .lit-open-journal .lit-left-writing textarea,
+  .lit-open-journal .lit-right-writing textarea {
+    min-height:340px;
+    height:100%;
+  }
+  .lit-open-journal .lit-writing-bottom-bar {
+    grid-column:1;
+    grid-row:4;
+  }
+}
