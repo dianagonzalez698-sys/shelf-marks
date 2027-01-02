@@ -7879,7 +7879,7 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
   transform:none;
   width:min(calc(100vw - 48px),var(--notebook-editor-max-width,1660px));
   max-width:none;
-  margin:0 0 0 calc(50% - 50vw + 24px);
+  margin:0 0 0 calc(50% - 50vw + max(24px,(100vw - var(--notebook-editor-max-width,1660px))/2));
   padding:14px 24px 30px;
   box-sizing:border-box;
   color:var(--c-ink);
