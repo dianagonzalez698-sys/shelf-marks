@@ -3709,7 +3709,7 @@ html:not([data-theme="dark"]) .lit-writing-form form.lit-open-journal {
 .lit-open-journal .lit-title-optional { float:right; color:#9b887d; font:500 .58rem var(--f-ui); letter-spacing:.12em; }
 .lit-open-journal .lit-entry-date { grid-column:2; grid-row:2; align-self:start; padding:12px clamp(35px,5vw,85px) 0; font:600 .62rem var(--f-ui); letter-spacing:.12em; color:#8a766e; }
 .lit-open-journal .lit-entry-date input { display:block; width:auto; max-width:100%; margin-top:5px; padding:5px 0; border:0; border-bottom:1px solid rgba(122,84,83,.2); background:transparent; color:#6e5a54; font:italic .95rem var(--f-body); }
-.lit-open-journal > label:has(input[name="title"]) { display:none; }
+
 .lit-open-journal textarea[name="bodyLeft"], .lit-open-journal textarea[name="bodyRight"] { min-height:380px; padding:13px 0; font: 1.22rem/1.9 var(--f-body); color:#533d3d; background:transparent; }
 .lit-open-journal label { color:#765959; }
 .lit-open-journal select { color:#583e40; }
