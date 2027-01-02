@@ -3,11 +3,13 @@ import * as store from './store.js';
 
 let entries = [];
 export const KINDS = [
+  ['diary', 'Daily diary'],
   ['reflection', 'Reading reflection'],
-  ['review', 'Book review'],
   ['passage', 'Passage / quotation'],
-  ['essay', 'Personal essay'],
+  ['observation', 'Observation / little thing'],
   ['note', 'Reading note'],
+  ['review', 'Book review'],
+  ['essay', 'Personal essay'],
 ];
 
 export async function load() {
