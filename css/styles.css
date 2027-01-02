@@ -8008,11 +8008,10 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
 .lit-open-journal #linked-journal-hint[hidden] { display:none !important; }
 .lit-open-journal .lit-journal-frontispiece {
   grid-column:1/-1;
-  grid-row:2;
-  max-height:120px;
+  max-height:104px;
   overflow:hidden;
-  margin:0 22px;
-  padding:8px 12px;
+  margin:2px 0 0;
+  padding:5px 0 0;
 }
 .lit-open-journal .lit-journal-frontispiece[hidden] { display:none !important; }
 .lit-open-journal .lit-left-writing,
