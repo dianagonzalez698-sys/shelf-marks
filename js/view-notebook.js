@@ -8,7 +8,7 @@ import { renderSections } from './sections.js';
 
 const excerpt = (value, limit = 190) => String(value || '').replace(/\s+/g, ' ').slice(0, limit);
 const kindLabel = (kind) => notebook.KINDS.find(x => x[0] === kind)?.[1] || 'Journal entry';
-const dateLabel = (s) => s ? new Date(s).toLocaleDateString(undefined, {month:'long', day:'numeric', year:'numeric'}) : '';
+const dateLabel = (s) => s ? new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(String(s)) ? `${s}T12:00:00` : s).toLocaleDateString(undefined, {month:'long', day:'numeric', year:'numeric'}) : '';
 const bookName = (id) => state.books.find(b => b.id === id)?.title || '';
 const CARD_PAPERS = [['default','Original paper'],['ivory','Soft ivory'],['rose','Blush parchment'],['sage','Muted sage'],['blue','Pale blue'],['plain','No texture']];
 const cardPaperStyle = (entry) => {
@@ -97,7 +97,7 @@ export function notebookEntryView({id}) {
         <label class="lit-entry-date">DATE<input name="entryDate" type="date" value="${attr(item.entryDate || (item.createdAt ? new Date(item.createdAt).toISOString().slice(0,10) : new Date().toISOString().slice(0,10)))}"></label>
         <label class="lit-left-writing"><span class="visually-hidden">First page</span><textarea name="bodyLeft" rows="12" placeholder="Begin anywhere…">${esc(leftWriting)}</textarea></label>
         <label class="lit-right-writing"><span class="visually-hidden">Facing page</span><textarea name="bodyRight" rows="16" placeholder="Continue your thoughts…">${esc(rightWriting)}</textarea><span class="lit-running-word-count" id="lit-running-word-count" aria-live="polite">0 words</span></label>
-        <div class="lit-form-actions"><span id="lit-draft-status" role="status" aria-live="polite">Draft kept in this tab until you save.</span><button class="lit-primary-action" type="submit">Save entry ↗</button></div>
+        <div class="lit-form-actions"><span id="lit-draft-status" role="status" aria-live="polite">Your draft autosaves on this device.</span><button class="lit-primary-action" type="submit">Save entry ↗</button></div>
       </form></div>`,
     onMount(root) {
       if (existing) mountBookDecor(root, existing, {getRecord:notebook.get, saveRecord:notebook.save});
