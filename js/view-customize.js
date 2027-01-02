@@ -77,6 +77,10 @@ const TOKEN_HELP = {
   '--fi-ui': 'Upright or italic navigation and interface labels.',
   '--h-banner': 'The height of the large banner at the top.',
   '--fs-banner-title': 'The main title inside that banner.',
+  '--notebook-sidebar-width': 'Width of the Notebook navigation sidebar.',
+  '--notebook-sidebar-gap': 'Space between the sidebar controls and categories.',
+  '--notebook-filter-size': 'Typography size for the Notebook category links.',
+  '--notebook-toolbar-padding': 'Vertical spacing in the writing toolbar.',
   '--paper-texture-opacity': 'How visible the paper grain looks.',
 };
 
