@@ -886,9 +886,18 @@ export function openSectionEditor(pageId, sectionId, { mountIn = null } = {}) {
         }
       };
 
+      // Text fields across every section use the same preview path. Some
+      // renderers expose a [data-edit] hook for a small in-place update; others
+      // do not. In the latter case, re-render just this section from its saved
+      // descriptor so typing is still reflected immediately in the canvas.
+      const liveTextKeys = new Set(def.fields
+        .filter((field) => ['text', 'textarea', 'rich'].includes(field.type))
+        .map((field) => field.key));
+
       const commit = async (patch, { rebuild = false } = {}) => {
         await layout.updateSection(pageId, sectionId, patch);
         const fresh = layout.getSection(pageId, sectionId);
+        const textChanged = Object.keys(patch).some((key) => liveTextKeys.has(key));
         // Apply section typography and colours to the visible canvas immediately.
         // Saving the underlying record alone does not repaint this page.
         const previewNode = [...document.querySelectorAll('#app [data-sec]')].find((node) => node.dataset.sec === sectionId);
@@ -904,7 +913,7 @@ export function openSectionEditor(pageId, sectionId, { mountIn = null } = {}) {
             }
           }
         }
-        if (previewNode && fresh.type === 'interlude' && ('mode' in patch)) {
+        if (previewNode && (textChanged || (fresh.type === 'interlude' && ('mode' in patch)))) {
           const template = document.createElement('template');
           template.innerHTML = renderSection(fresh).trim();
           const updated = template.content.firstElementChild;
