@@ -1645,11 +1645,13 @@ a.ed-meta:hover { color: var(--c-accent); }
 .ed-prose p { margin: 0 0 .9em; }
 .ed-prose.has-dropcap > p:first-child::first-letter {
   float: left;
-  font-family: var(--f-display);
-  font-size: 3.4em;
+  font-family: var(--f-dropcap, var(--f-display));
+  font-size: calc(1em * var(--fz-dropcap, 3.4));
+  font-weight: var(--fw-dropcap, inherit);
+  font-style: var(--fi-dropcap, normal);
   line-height: .82;
   padding: .06em .1em 0 0;
-  color: var(--c-accent);
+  color: var(--c-dropcap, var(--c-accent));
 }
 
 /* Handwritten marginalia. */
