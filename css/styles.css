@@ -8768,3 +8768,41 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
     padding-right:0 !important;
   }
 }
+
+
+/* Final metadata alignment: make all four controls share one label baseline
+   and one control baseline. Keep the optional marker out of the title flow. */
+.lit-open-journal .lit-writing-header > .lit-entry-title {
+  position:relative !important;
+}
+.lit-open-journal .lit-entry-title .lit-title-optional {
+  position:absolute !important;
+  top:0 !important;
+  right:0 !important;
+  float:none !important;
+  line-height:1 !important;
+  margin:0 !important;
+}
+.lit-open-journal .lit-writing-header > .lit-form-row label,
+.lit-open-journal .lit-writing-header > .lit-entry-title,
+.lit-open-journal .lit-writing-header > .lit-entry-date {
+  gap:6px !important;
+}
+.lit-open-journal .lit-writing-header select,
+.lit-open-journal .lit-writing-header .lit-entry-title input,
+.lit-open-journal .lit-writing-header .lit-entry-date input {
+  height:38px !important;
+  min-height:38px !important;
+  max-height:38px !important;
+  margin-top:0 !important;
+  padding-top:5px !important;
+  padding-bottom:5px !important;
+  box-sizing:border-box !important;
+  vertical-align:top;
+}
+.lit-open-journal .lit-entry-title input {
+  line-height:1.2 !important;
+}
+.lit-open-journal .lit-entry-date input {
+  line-height:1.2 !important;
+}
