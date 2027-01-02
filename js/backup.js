@@ -14,6 +14,9 @@ import * as notebook from './notebook.js';
 export const SCHEMA = 1;
 
 export function buildBackup() {
+  if (!state.ready || state.storageError) {
+    throw new Error('Local storage has not loaded cleanly. Resolve the storage warning before creating a backup.');
+  }
   return {
     app: 'shelf-marks',
     schema: SCHEMA,
