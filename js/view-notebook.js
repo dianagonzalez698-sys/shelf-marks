@@ -95,7 +95,7 @@ export function notebookEntryView({id}) {
         <p class="hint" id="linked-journal-hint">${item.bookId ? `Writing about this book? <a href="#/book/${encodeURIComponent(item.bookId)}">Open its reading journal ↗</a>` : 'Writing a book review or tracking a reading challenge? You can do that in the book’s reading journal.'}</p>
         <label>TITLE<input name="title" required maxlength="180" placeholder="Give this piece a title…" value="${attr(item.title)}"></label>
         <label class="lit-left-writing"><span class="visually-hidden">First page</span><textarea name="bodyLeft" rows="12" placeholder="Begin anywhere…">${esc(leftWriting)}</textarea></label>
-        <label class="lit-right-writing"><span class="visually-hidden">Facing page</span><textarea name="bodyRight" rows="16" placeholder="Continue your thoughts…">${esc(rightWriting)}</textarea></label>
+        <label class="lit-right-writing"><span class="visually-hidden">Facing page</span><textarea name="bodyRight" rows="16" placeholder="Continue your thoughts…">${esc(rightWriting)}</textarea><span class="lit-running-word-count" id="lit-running-word-count" aria-live="polite">0 words</span></label>
         <div class="lit-form-actions"><span id="lit-draft-status" role="status" aria-live="polite">Draft kept in this tab until you save.</span><button class="lit-primary-action" type="submit">Save entry ↗</button></div>
       </form></div>`,
     onMount(root) {
@@ -112,11 +112,22 @@ export function notebookEntryView({id}) {
         journalTabs[activeTab].left = form.elements.bodyLeft.value;
         journalTabs[activeTab].right = form.elements.bodyRight.value;
       };
+      const countWords = (value) => {
+        const words = String(value || '').trim().match(/\\S+/gu);
+        return words ? words.length : 0;
+      };
+      const updateWordCount = () => {
+        captureSpread();
+        const total = journalTabs.reduce((sum, page) => sum + countWords(page.left) + countWords(page.right), 0);
+        const output = root.querySelector('#lit-running-word-count');
+        if (output) output.textContent = `${total.toLocaleString()} ${total === 1 ? 'word' : 'words'}`;
+      };
       const showSpread = (index) => {
         activeTab = index;
         form.elements.bodyLeft.value = journalTabs[index].left || '';
         form.elements.bodyRight.value = journalTabs[index].right || '';
         tabButtons.forEach((button,i) => { button.classList.toggle('is-active',i === index); button.setAttribute('aria-selected',String(i === index)); });
+        updateWordCount();
       };
       try {
         const draft = JSON.parse(sessionStorage.getItem(draftKey) || 'null');
@@ -154,6 +165,7 @@ export function notebookEntryView({id}) {
       applyDesign();
       const keepDraft = () => {
         captureSpread();
+        updateWordCount();
         try {
           sessionStorage.setItem(draftKey, JSON.stringify({at:Date.now(), ...Object.fromEntries(fields.map(key => [key,form.elements[key].value])),journalTabs,journalDesign,activeTab}));
           status.textContent = 'Draft kept in this tab. Save when ready.';
