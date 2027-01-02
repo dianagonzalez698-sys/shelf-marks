@@ -600,7 +600,7 @@ export function bookFormView(params = {}) {
           if (newUnlocks.length) {
             celebrate([...new Set(newUnlocks)]);
           } else if (!challengeFailures.length) {
-            toast(editing ? 'Changes saved.' : `“${esc(title)}” added.`, 'good');
+            toast(editing ? 'Changes saved.' : `“${title}” added.`, 'good');
           }
           if (!editing) quickFinishedLog = false;
           if (editing || !returnToOrigin()) {
