@@ -5,7 +5,7 @@ import * as assets from './assets.js';
 import * as theme from './theme.js';
 import { FONT_STACKS } from './theme.js';
 import * as layout from './layout.js';
-import { typeList, SECTION_TYPES, roleForKey, applySectionVars, wordSectionEditableText } from './sections.js';
+import { typeList, SECTION_TYPES, roleForKey, applySectionVars, wordSectionEditableText, renderSection } from './sections.js';
 import { openSectionEditor } from './view-layout.js';
 import { esc, rich, richValue, toast, confirmSheet, refresh as refreshPage } from './ui.js';
 
@@ -1068,11 +1068,29 @@ function paintPanel() {
     };
     input.addEventListener('input', () => {
       const block = [...document.querySelectorAll('#app [data-sec]')].find(el => el.dataset.sec === target.sectionId);
-      const visible = [...(block?.querySelectorAll('[data-edit]') || [])].find(el => el.dataset.edit === target.key);
+      const value = richValue(input.innerHTML);
+      const previewKey = target.key === 'eyebrow' ? 'kicker' : target.key;
+      const visible = [...(block?.querySelectorAll('[data-edit]') || [])].find(el => el.dataset.edit === previewKey);
       if (visible) {
-        visible.innerHTML = rich(richValue(input.innerHTML));
+        visible.innerHTML = rich(value);
         if (block?.classList.contains('ed-statement') && target.key === 'text')
           attachStatementWidthHandle(visible, target.sectionId);
+      } else {
+        // Not every section renderer exposes a one-to-one [data-edit] hook.
+        // Rebuild only the affected section from the current draft so every
+        // editable text field still previews, even before its debounced save.
+        const current = layout.getSection(activePage, target.sectionId);
+        if (current && block) {
+          const template = document.createElement('template');
+          template.innerHTML = renderSection({ ...current, [target.key]: value }).trim();
+          const updated = template.content.firstElementChild;
+          if (updated) {
+            if (block.classList.contains('canvas-section-selected')) updated.classList.add('canvas-section-selected');
+            const layer = block.querySelector(':scope > .canvas-layer');
+            if (layer) updated.appendChild(layer);
+            block.replaceWith(updated);
+          }
+        }
       }
       // Save the exact text being previewed, including selected-word styles.
       // Without this, changing fields can leave an older challenge value
