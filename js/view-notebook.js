@@ -166,8 +166,8 @@ export function notebookEntryView({id}) {
           <label class="lit-entry-title">TITLE <span class="lit-title-optional">OPTIONAL</span><input name="title" maxlength="180" placeholder="Give this piece a title…" value="${attr(item.title)}"></label>
           <label class="lit-entry-date">DATE<input name="entryDate" type="date" value="${attr(item.entryDate || (item.createdAt ? new Date(item.createdAt).toISOString().slice(0,10) : new Date().toISOString().slice(0,10)))}"></label>
           <p class="hint" id="linked-journal-hint" ${item.bookId ? '' : 'hidden'}>${item.bookId ? `Writing about this book? <a href="#/book/${encodeURIComponent(item.bookId)}">Open its reading journal ↗</a>` : ''}</p>
+          <div class="lit-journal-frontispiece" data-journal-frontispiece hidden><h2><span data-intro-title>${esc(initialDesign.introTitle)}</span><br><em data-intro-emphasis>${esc(initialDesign.introEmphasis)}</em></h2><p data-intro-caption>${esc(initialDesign.introCaption)}</p></div>
         </div>
-        <div class="lit-journal-frontispiece" data-journal-frontispiece hidden><h2><span data-intro-title>${esc(initialDesign.introTitle)}</span><br><em data-intro-emphasis>${esc(initialDesign.introEmphasis)}</em></h2><p data-intro-caption>${esc(initialDesign.introCaption)}</p></div>
         <label class="lit-left-writing"><span class="visually-hidden">First page</span><textarea name="bodyLeft" rows="18" placeholder="Begin anywhere…">${esc(leftWriting)}</textarea></label>
         <label class="lit-right-writing"><span class="visually-hidden">Facing page</span><textarea name="bodyRight" rows="18" placeholder="Continue your thoughts…">${esc(rightWriting)}</textarea></label>
         <div class="lit-writing-bottom-bar">
@@ -298,7 +298,8 @@ export function notebookEntryView({id}) {
       }));
       const focusButton = root.querySelector('[data-focus-toggle]');
       focusButton?.addEventListener('click', () => {
-        const enabled = root.classList.toggle('lit-writing-focus');
+        const desk = root.querySelector('.lit-writing-form');
+        const enabled = desk?.classList.toggle('lit-writing-focus') || false;
         focusButton.setAttribute('aria-pressed',String(enabled));
         focusButton.textContent = enabled ? 'Exit focus' : 'Focus writing';
       });
