@@ -1070,7 +1070,7 @@ export function openSectionEditor(pageId, sectionId, { mountIn = null } = {}) {
           const fieldDef = def.fields.find((x) => x.key === key) || {};
           el.addEventListener('input', async () => {
             let v;
-            if (el.type === 'checkbox') v = el.checked ? (el.value || true) : '';
+            if (el.type === 'checkbox') v = key === 'dropcapItalic' ? (el.checked ? 'italic' : '') : el.checked;
             else if (el.type === 'range') {
               v = key === 'dropcapSize' ? Number(el.value) / 100 : Number(el.value);
               const out = el.closest('.field')?.querySelector('[data-readout]');
