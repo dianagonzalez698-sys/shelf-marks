@@ -15,11 +15,13 @@ cd "$(dirname "$0")/.."
 REPO="$PWD"
 BRANCH="main"          # the branch GitHub Pages serves
 ASSUME_YES=0
+ALLOW_COUNT_REDUCTION=0
 BACKUP=""
 
 for arg in "$@"; do
   case "$arg" in
     --yes|-y) ASSUME_YES=1 ;;
+    --allow-count-reduction) ALLOW_COUNT_REDUCTION=1 ;;
     *) BACKUP="$arg" ;;
   esac
 done
@@ -70,7 +72,11 @@ if [[ -f data/published.json ]]; then
   fi
 fi
 
-python3 tools/publish-data.py "$BACKUP" --repo "$REPO"
+PUBLISH_ARGS=()
+if [[ "$ALLOW_COUNT_REDUCTION" -eq 1 ]]; then
+  PUBLISH_ARGS+=(--allow-count-reduction)
+fi
+python3 tools/publish-data.py "$BACKUP" --repo "$REPO" "${PUBLISH_ARGS[@]}"
 echo
 
 if [[ -z "$(git status --porcelain -- data/published.json data/published-theme.css assets/published)" ]]; then
