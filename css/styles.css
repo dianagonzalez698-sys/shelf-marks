@@ -8253,3 +8253,70 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
     grid-row:4;
   }
 }
+
+
+/* Keep page content visually inside its own leaf. The metadata is split
+   cleanly across the two pages; only the shared save toolbar spans the spread. */
+@media (min-width:901px) {
+  .lit-open-journal .lit-writing-header {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:
+      "meta title"
+      "meta date"
+      "hint hint"
+      "intro intro";
+    column-gap:var(--notebook-column-gap,24px);
+    border-bottom:0;
+    background-image:linear-gradient(
+      to right,
+      var(--c-rule) 0,
+      var(--c-rule) calc(50% - var(--notebook-column-gap,24px)/2),
+      transparent calc(50% - var(--notebook-column-gap,24px)/2),
+      transparent calc(50% + var(--notebook-column-gap,24px)/2),
+      var(--c-rule) calc(50% + var(--notebook-column-gap,24px)/2),
+      var(--c-rule) 100%
+    );
+    background-repeat:no-repeat;
+    background-size:100% 1px;
+    background-position:left bottom;
+  }
+  .lit-open-journal .lit-writing-header > .lit-form-row,
+  .lit-open-journal .lit-writing-header > .lit-entry-title,
+  .lit-open-journal .lit-writing-header > .lit-entry-date {
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .lit-open-journal .lit-writing-header > .lit-form-row {
+    align-self:center;
+  }
+  .lit-open-journal .lit-writing-header > #linked-journal-hint {
+    grid-area:hint;
+    max-width:calc(50% - var(--notebook-column-gap,24px)/2);
+  }
+  .lit-open-journal .lit-writing-header > .lit-journal-frontispiece {
+    grid-area:intro;
+    max-width:100%;
+  }
+  .lit-open-journal .lit-left-writing,
+  .lit-open-journal .lit-right-writing {
+    overflow:hidden;
+    min-width:0;
+    max-width:100%;
+  }
+  .lit-open-journal .lit-left-writing textarea,
+  .lit-open-journal .lit-right-writing textarea {
+    display:block;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    box-sizing:border-box;
+    overflow-x:hidden;
+    overflow-y:auto;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    word-break:normal;
+    resize:none;
+    background-clip:padding-box;
+  }
+}
