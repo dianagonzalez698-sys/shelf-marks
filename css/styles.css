@@ -8544,3 +8544,92 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
     margin-top: 0;
   }
 }
+
+
+/* Notebook spread refinement: keep each field and its underline on one page,
+   and reserve the lower edge of the paper for the watercolor artwork. */
+.lit-writing-form form.lit-open-journal {
+  --journal-art-reserve: 184px;
+}
+.lit-open-journal .lit-writing-header {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  grid-template-rows:auto auto !important;
+  grid-template-areas:
+    "meta title"
+    "meta date" !important;
+  align-items:start !important;
+  align-content:start !important;
+  gap:12px clamp(22px,2.4vw,40px) !important;
+  padding:18px clamp(22px,2.4vw,40px) 16px !important;
+}
+.lit-open-journal .lit-writing-header > .lit-form-row {
+  grid-area:meta !important;
+  grid-row:1 / span 2 !important;
+  grid-column:1 !important;
+  align-self:start !important;
+  min-width:0;
+}
+.lit-open-journal .lit-writing-header > .lit-entry-title {
+  grid-area:title !important;
+  grid-row:1 !important;
+  grid-column:2 !important;
+  align-self:start !important;
+  min-width:0;
+  padding:0 !important;
+}
+.lit-open-journal .lit-writing-header > .lit-entry-date {
+  grid-area:date !important;
+  grid-row:2 !important;
+  grid-column:2 !important;
+  align-self:start !important;
+  min-width:0;
+  padding:0 !important;
+}
+.lit-open-journal .lit-entry-title input,
+.lit-open-journal .lit-entry-date input {
+  display:block;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box;
+}
+.lit-open-journal .lit-left-writing textarea,
+.lit-open-journal .lit-right-writing textarea {
+  padding-bottom:var(--journal-art-reserve) !important;
+}
+.lit-open-journal::before {
+  height:165px !important;
+  bottom:64px !important;
+  background-position:center bottom !important;
+  background-size:100% auto !important;
+}
+@media (max-width:900px) {
+  .lit-writing-form form.lit-open-journal {
+    --journal-art-reserve:150px;
+  }
+  .lit-open-journal .lit-writing-header {
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-rows:auto auto auto !important;
+    grid-template-areas:"meta" "title" "date" !important;
+    gap:12px !important;
+  }
+  .lit-open-journal .lit-writing-header > .lit-form-row {
+    grid-area:meta !important;
+    grid-row:1 !important;
+    grid-column:1 !important;
+  }
+  .lit-open-journal .lit-writing-header > .lit-entry-title {
+    grid-area:title !important;
+    grid-row:2 !important;
+    grid-column:1 !important;
+  }
+  .lit-open-journal .lit-writing-header > .lit-entry-date {
+    grid-area:date !important;
+    grid-row:3 !important;
+    grid-column:1 !important;
+  }
+  .lit-open-journal::before {
+    height:135px !important;
+    bottom:64px !important;
+  }
+}
