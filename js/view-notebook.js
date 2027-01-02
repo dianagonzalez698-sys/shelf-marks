@@ -164,7 +164,7 @@ export function notebookEntryView({id}) {
             <label>BOOK (OPTIONAL)<select name="bookId"><option value="">Not tied to a book</option>${state.books.map(b => `<option value="${attr(b.id)}" ${item.bookId === b.id ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select></label>
           </div>
           <label class="lit-entry-title">TITLE <span class="lit-title-optional">OPTIONAL</span><input name="title" maxlength="180" placeholder="Give this piece a title…" value="${attr(item.title)}"></label>
-          <label class="lit-entry-date">DATE<input name="entryDate" type="date" value="${attr(item.entryDate || (item.createdAt ? localDateInputValue(new Date(item.createdAt)) : new Date().toISOString().slice(0,10)))}"></label>
+          <label class="lit-entry-date">DATE<input name="entryDate" type="date" value="${attr(item.entryDate || (item.createdAt ? localDateInputValue(new Date(item.createdAt)) : localDateInputValue()))}"></label>
           <p class="hint" id="linked-journal-hint" ${item.bookId ? '' : 'hidden'}>${item.bookId ? `Writing about this book? <a href="#/book/${encodeURIComponent(item.bookId)}">Open its reading journal ↗</a>` : ''}</p>
           <div class="lit-journal-frontispiece" data-journal-frontispiece hidden><h2><span data-intro-title>${esc(initialDesign.introTitle)}</span><br><em data-intro-emphasis>${esc(initialDesign.introEmphasis)}</em></h2><p data-intro-caption>${esc(initialDesign.introCaption)}</p></div>
         </div>
@@ -327,7 +327,7 @@ export function notebookEntryView({id}) {
         try {
           captureSpread();
           const body = journalTabs.flatMap(page => [page.left.trimEnd(),page.right.trimStart()]).filter(Boolean).join('\n\n');
-          const saved = await notebook.save({...(existing ? {id: existing.id} : {}),title:form.elements.title.value.trim(),body,bodyLeft:journalTabs[0].left,bodyRight:journalTabs[0].right,journalTabs,journalDesign,kind:form.elements.kind.value,bookId:form.elements.bookId.value,entryDate:form.elements.entryDate.value || new Date().toISOString().slice(0,10)});
+          const saved = await notebook.save({...(existing ? {id: existing.id} : {}),title:form.elements.title.value.trim(),body,bodyLeft:journalTabs[0].left,bodyRight:journalTabs[0].right,journalTabs,journalDesign,kind:form.elements.kind.value,bookId:form.elements.bookId.value,entryDate:form.elements.entryDate.value || localDateInputValue()});
           try { localStorage.removeItem(draftKey); } catch (_) { /* entry is already saved */ }
           toast('Your writing is saved.', 'good');
           navigate(`/notebook/${encodeURIComponent(saved.id)}`);
