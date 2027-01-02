@@ -68,6 +68,25 @@ class PublicSnapshotTests(unittest.TestCase):
         self.assertEqual(public["layouts"], [])
         PUBLISH.verify_public_snapshot(source, public)
 
+    def test_artwork_referenced_only_by_private_section_is_excluded(self):
+        source = {
+            "app": "shelf-marks",
+            "books": [],
+            "layouts": [{
+                "id": "home",
+                "sections": [
+                    {"id": "public", "type": "hero", "title": "Welcome"},
+                    {"id": "private", "type": "journalEntries", "assetId": "private-art"},
+                ],
+            }],
+            "canvas": [],
+            "assets": [{"id": "private-art", "kind": "artwork", "dataUrl": "data:image/png;base64,AAAA"}],
+        }
+        public = PUBLISH.public_snapshot(source)
+        self.assertEqual(public["assets"], [])
+        self.assertEqual([s["id"] for s in public["layouts"][0]["sections"]], ["public"])
+        PUBLISH.verify_public_snapshot(source, public)
+
     def test_wrong_app_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "valid Shelf Marks backup"):
             PUBLISH.public_snapshot({"app": "other", "books": []})
