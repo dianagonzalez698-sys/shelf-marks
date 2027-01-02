@@ -55,6 +55,11 @@ export const SECTION_VARS = [
   ['lsBody', '--ls-body'],
   ['lsUi', '--ls-label'], ['lsUi', '--ls-eyebrow'],
   ['ttDisplay', '--tt-display'],
+  ['dropcapFont', '--f-dropcap'],
+  ['dropcapSize', '--fz-dropcap'],
+  ['dropcapColor', '--c-dropcap'],
+  ['dropcapWeight', '--fw-dropcap'],
+  ['dropcapItalic', '--fi-dropcap'],
   ['ttUi', '--tt-label'],
 ];
 
