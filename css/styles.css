@@ -3737,9 +3737,23 @@ html:not([data-theme="dark"]) .lit-writing-form form.lit-open-journal {
 .lit-open-journal .lit-journal-frontispiece p { font-size:1.02rem; }
 .lit-open-journal .lit-journal-frontispiece::after { bottom:-35px; height:165px; opacity:.40; }
 .lit-open-journal > label:has(input[name="title"]) { grid-column:2; grid-row:1; align-self:center; padding:42px clamp(30px,4vw,70px) 20px; }
-.lit-open-journal .lit-left-writing { grid-column:1; grid-row:2; padding:25px clamp(30px,4vw,70px) 0; }
+.lit-open-journal .lit-left-writing { grid-column:1; grid-row:2; padding:25px clamp(20px,2.7vw,44px) 0; }
 .lit-open-journal .lit-right-writing { grid-column:2; grid-row:2; padding:25px clamp(30px,4vw,70px) 0; }
 .lit-open-journal .lit-left-writing textarea, .lit-open-journal .lit-right-writing textarea { min-height:475px; }
+.lit-open-journal .lit-left-writing textarea { padding-inline:0; }
+.lit-open-journal .lit-right-writing { position:relative; display:flex; flex-direction:column; }
+.lit-open-journal .lit-running-word-count {
+  display:block;
+  align-self:flex-end;
+  margin:14px 0 0;
+  padding:5px 0 0 14px;
+  border-top:1px solid rgba(122,84,83,.24);
+  color:#987b75;
+  font:italic .78rem var(--f-body);
+  letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;
+}
+
 .lit-writing-form form.lit-open-journal textarea[name="bodyLeft"],
 .lit-writing-form form.lit-open-journal textarea[name="bodyRight"],
 html:not([data-theme="dark"]) .lit-writing-form form.lit-open-journal textarea[name="bodyLeft"],
@@ -3755,7 +3769,7 @@ html:not([data-theme="dark"]) .lit-writing-form form.lit-open-journal textarea[n
   .lit-journal-paper-slip { margin-top:-8px; }
   .lit-journal-stars { margin-top:14px; }
   .lit-open-journal > label:has(input[name="title"]) { grid-column:1; grid-row:2; padding:25px 30px 0; }
-  .lit-open-journal .lit-left-writing { grid-column:1; grid-row:3; padding:15px 30px 0; }
+  .lit-open-journal .lit-left-writing { grid-column:1; grid-row:3; padding:15px 22px 0; }
   .lit-open-journal .lit-right-writing { grid-column:1; grid-row:4; padding:15px 30px 0; }
   .lit-open-journal .lit-form-row { grid-column:1; grid-row:5; grid-template-columns:1fr 1fr; align-self:auto; padding:18px 30px 0; }
   .lit-open-journal #linked-journal-hint { grid-column:1; grid-row:6; padding:0 30px; margin:0 0 20px; }
