@@ -31,6 +31,7 @@ export function notebookView() {
           <a class="lit-notebook-new-entry" href="#/notebook/new">＋ New entry</a>
           <nav class="lit-notebook-filters" aria-label="Filter entries">
             <button type="button" class="is-active" data-kind-filter="all"><span>All entries</span><span>${entries.length}</span></button>
+            <button type="button" data-kind-filter="favorites"><span>Favorites</span><span>${entries.filter(e=>e.favorite).length}</span></button>
             ${notebook.KINDS.map(([key,label]) => `<button type="button" data-kind-filter="${attr(key)}"><span>${esc(label)}</span><span>${entries.filter(e=>e.kind===key).length}</span></button>`).join('')}
           </nav>
           <label class="lit-notebook-search"><span class="visually-hidden">Search notebook</span><input type="search" data-notebook-search placeholder="Search notebook…" autocomplete="off"></label>
@@ -39,12 +40,15 @@ export function notebookView() {
           <div class="lit-notebook-index"><span>THE ARCHIVE</span><span data-notebook-result-count>${entries.length} ${entries.length === 1 ? 'ENTRY' : 'ENTRIES'}</span></div>
           ${entries.length ? `<details class="lit-card-design"><summary>Customize card backgrounds</summary><p>Choose a paper color, or use an image from your artwork library. Each entry can have its own background.</p><div class="lit-card-design-list">${entries.map(e => `<label>${esc(e.title || 'Untitled entry')}<select data-card-paper="${attr(e.id)}">${CARD_PAPERS.map(([value,name]) => `<option value="${value}" ${e.cardPaper === value ? 'selected' : ''}>${name}</option>`).join('')}</select><select data-card-asset="${attr(e.id)}"><option value="">No background image</option>${assets.list().map(a => `<option value="${attr(a.id)}" ${e.cardBackgroundAssetId === a.id ? 'selected' : ''}>${esc(a.name || 'Untitled image')}</option>`).join('')}</select><span class="lit-card-upload">Or upload <input type="file" accept="image/*" data-card-upload="${attr(e.id)}"></span></label>`).join('')}</div></details>` : ''}
           ${entries.length ? `<div class="lit-writing-grid">${entries.map((e,i) => `
-            <a class="lit-writing-card" data-card-id="${attr(e.id)}" data-kind="${attr(e.kind)}" data-search-text="${attr([e.title,e.body,kindLabel(e.kind),bookName(e.bookId),e.entryDate].join(' ').toLowerCase())}" data-card-paper-tone="${attr(e.cardPaper || 'default')}" style="${attr(cardPaperStyle(e))}" href="#/notebook/${encodeURIComponent(e.id)}">
-              <span class="lit-entry-number">${String(i+1).padStart(2,'0')} / ${esc(kindLabel(e.kind))}</span>
-              <h2>${esc(e.title || 'Untitled entry')}</h2>
-              <p>${esc(excerpt(e.body))}${e.body?.length > 190 ? '…' : ''}</p>
-              <span class="lit-entry-foot">${esc(bookName(e.bookId) || dateLabel(e.entryDate || e.updatedAt))}<span>Read & edit ↗</span></span>
-            </a>`).join('')}</div><p class="lit-notebook-no-results" hidden>No entries match your search.</p>` : `<div class="lit-empty-writing"><span class="lit-flourish">❧</span>
+            <div class="lit-writing-card-wrap" data-card-wrap data-kind="${attr(e.kind)}" data-favorite="${e.favorite ? 'true' : 'false'}" data-search-text="${attr([e.title,e.body,kindLabel(e.kind),bookName(e.bookId),e.entryDate].join(' ').toLowerCase())}">
+              <a class="lit-writing-card" data-card-id="${attr(e.id)}" data-card-paper-tone="${attr(e.cardPaper || 'default')}" style="${attr(cardPaperStyle(e))}" href="#/notebook/${encodeURIComponent(e.id)}">
+                <span class="lit-entry-number">${String(i+1).padStart(2,'0')} / ${esc(kindLabel(e.kind))}</span>
+                <h2>${esc(e.title || 'Untitled entry')}</h2>
+                <p>${esc(excerpt(e.body))}${e.body?.length > 190 ? '…' : ''}</p>
+                <span class="lit-entry-foot">${esc(bookName(e.bookId) || dateLabel(e.entryDate || e.updatedAt))}<span>Read & edit ↗</span></span>
+              </a>
+              <button type="button" class="lit-entry-favorite${e.favorite ? ' is-favorite' : ''}" data-favorite-toggle="${attr(e.id)}" aria-label="${e.favorite ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${e.favorite ? 'true' : 'false'}">${e.favorite ? '★' : '☆'}</button>
+            </div>`).join('')}</div><p class="lit-notebook-no-results" hidden>No entries match your search.</p>` : `<div class="lit-empty-writing"><span class="lit-flourish">❧</span>
             <h2>Begin anywhere.</h2><p>A sentence from a novel, a thought you don't want to lose, or a page of your own.</p>
             <a href="#/notebook/new">Write your first entry ↗</a></div>`}
         </section>
@@ -53,12 +57,12 @@ export function notebookView() {
     onMount(root) {
       let activeKind = 'all';
       const searchInput = root.querySelector('[data-notebook-search]');
-      const cards = [...root.querySelectorAll('[data-card-id]')];
+      const cards = [...root.querySelectorAll('[data-card-wrap]')];
       const filterEntries = () => {
         const query = String(searchInput?.value || '').trim().toLocaleLowerCase();
         let shown = 0;
         cards.forEach(card => {
-          const matchesKind = activeKind === 'all' || card.dataset.kind === activeKind;
+          const matchesKind = activeKind === 'all' || (activeKind === 'favorites' ? card.dataset.favorite === 'true' : card.dataset.kind === activeKind);
           const matchesText = !query || (card.dataset.searchText || '').includes(query);
           const visible = matchesKind && matchesText;
           card.hidden = !visible;
@@ -75,6 +79,22 @@ export function notebookView() {
         filterEntries();
       }));
       searchInput?.addEventListener('input', filterEntries);
+      root.querySelectorAll('[data-favorite-toggle]').forEach(button => button.addEventListener('click', async () => {
+        const id = button.dataset.favoriteToggle;
+        const wrap = button.closest('[data-card-wrap]');
+        const favorite = wrap?.dataset.favorite !== 'true';
+        try {
+          await notebook.save({id, favorite});
+          if (wrap) wrap.dataset.favorite = String(favorite);
+          button.classList.toggle('is-favorite',favorite);
+          button.setAttribute('aria-pressed',String(favorite));
+          button.setAttribute('aria-label',favorite ? 'Remove from favorites' : 'Add to favorites');
+          button.textContent = favorite ? '★' : '☆';
+          const filter = root.querySelector('[data-kind-filter="favorites"] span:last-child');
+          if (filter) filter.textContent = String(root.querySelectorAll('[data-card-wrap][data-favorite="true"]').length);
+          filterEntries();
+        } catch (_) { toast('Could not update favorite.', 'bad'); }
+      }));
       const updateCard = async (id, patch) => {
         try {
           const entry = await notebook.save({id, ...patch});
