@@ -7875,10 +7875,11 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
 .lit-notebook-filters button { font-size:var(--notebook-filter-size,.92rem); }
 .lit-writing-form {
   position:relative;
-  left:50%;
+  left:auto;
+  transform:none;
   width:min(calc(100vw - 48px),var(--notebook-editor-max-width,1660px));
   max-width:none;
-  margin:0 0 0 -50vw;
+  margin:0 0 0 calc(50% - 50vw + 24px);
   padding:14px 24px 30px;
   box-sizing:border-box;
   color:var(--c-ink);
@@ -7970,12 +7971,18 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
   grid-column:1/-1;
   grid-row:1;
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(150px,.65fr);
+  grid-template-columns:minmax(300px,1.2fr) minmax(240px,1.15fr) minmax(160px,.65fr);
+  grid-template-areas:"meta title date" "hint hint hint" "intro intro intro";
   align-items:end;
-  gap:14px 22px;
+  gap:12px 22px;
   padding:15px clamp(18px,2vw,34px) 12px;
   border-bottom:1px solid var(--c-rule);
 }
+.lit-open-journal .lit-writing-header > .lit-form-row { grid-area:meta; }
+.lit-open-journal .lit-writing-header > .lit-entry-title { grid-area:title; }
+.lit-open-journal .lit-writing-header > .lit-entry-date { grid-area:date; }
+.lit-open-journal .lit-writing-header > #linked-journal-hint { grid-area:hint; }
+.lit-open-journal .lit-writing-header > .lit-journal-frontispiece { grid-area:intro; }
 .lit-open-journal .lit-form-row {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -8102,6 +8109,7 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
 @media (max-width:900px) {
   .lit-writing-form {
     left:auto;
+    transform:none;
     width:100%;
     margin:0;
     padding:12px 14px 28px;
