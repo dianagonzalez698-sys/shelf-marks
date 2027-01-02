@@ -768,6 +768,37 @@ function fieldsHtml(def, sec, mode = 'all', pageId = '') {
           <p class="hint">Changes only this picture's frame. The painting stays in place.</p>
         </div>`;
       }
+      if (mode === 'content' && sec.type === 'split' && f.key === 'body') {
+        const font = String(sec.dropcapFont || '');
+        const size = Number(sec.dropcapSize || 3.4);
+        const color = /^#[a-f0-9]{6}$/i.test(sec.dropcapColor || '') ? sec.dropcapColor : '#a94c70';
+        const weight = String(sec.dropcapWeight || '');
+        const italic = sec.dropcapItalic === 'italic';
+        return control + `<div class="canvas-text-style-controls canvas-dropcap-controls">
+          <h3>Decorative first letter</h3>
+          <p class="hint">Style the enlarged opening letter independently from the paragraph.</p>
+          <label>Letter font
+            <select data-field="dropcapFont">
+              <option value="">Match heading font</option>
+              ${FONT_CHOICES.map((option) => `<option value="${attr(option.value)}" ${font === option.value ? 'selected' : ''}>${esc(option.label)}</option>`).join('')}
+            </select>
+          </label>
+          <label>Letter size <output data-dropcap-size-out>${Math.round(size * 100)}%</output>
+            <input type="range" data-field="dropcapSize" min="180" max="600" step="10" value="${Math.round(size * 100)}">
+          </label>
+          <label>Letter color
+            <input type="color" data-field="dropcapColor" value="${color}">
+          </label>
+          <label>Letter weight
+            <select data-field="dropcapWeight">
+              <option value="">Match font</option>
+              ${[['400','Regular'],['500','Medium'],['600','Semibold'],['700','Bold'],['800','Extra bold']].map(([value, name]) => `<option value="${value}" ${weight === value ? 'selected' : ''}>${name}</option>`).join('')}
+            </select>
+          </label>
+          <label class="canvas-text-italic"><input type="checkbox" data-field="dropcapItalic" value="italic" ${italic ? 'checked' : ''}> Italic</label>
+          <button type="button" class="btn btn-sm" data-dropcap-reset>Reset decorative letter</button>
+        </div>`;
+      }
       return control;
     };
     if (mode === 'content' && sec.type === 'challengeHero') return '<p class="canvas-panel-hint">The words follow this challenge’s name and description. Customize each line’s font, size, weight, italic style, spacing, and color below.</p>' + chosen.map(draw).join('');
@@ -1039,13 +1070,15 @@ export function openSectionEditor(pageId, sectionId, { mountIn = null } = {}) {
           const fieldDef = def.fields.find((x) => x.key === key) || {};
           el.addEventListener('input', async () => {
             let v;
-            if (el.type === 'checkbox') v = el.checked;
+            if (el.type === 'checkbox') v = el.checked ? (el.value || true) : '';
             else if (el.type === 'range') {
-              v = Number(el.value);
+              v = key === 'dropcapSize' ? Number(el.value) / 100 : Number(el.value);
               const out = el.closest('.field')?.querySelector('[data-readout]');
               if (out) out.textContent = v;
               const sizeOut = sheet.querySelector(`[data-banner-size-out="${key}"]`);
-              if (sizeOut) sizeOut.textContent = Math.round(v * 100) + '%';
+              if (sizeOut) sizeOut.textContent = Math.round(Number(el.value)) + '%';
+              const dropcapOut = sheet.querySelector('[data-dropcap-size-out]');
+              if (dropcapOut && key === 'dropcapSize') dropcapOut.textContent = Math.round(Number(el.value)) + '%';
             } else v = el.value;
             if (el.classList.contains('banner-hex-input')) {
               const value = String(v).trim();
@@ -1128,6 +1161,13 @@ export function openSectionEditor(pageId, sectionId, { mountIn = null } = {}) {
             textInput.dispatchEvent(new Event('input', { bubbles: true }));
           });
         });
+        sheet.querySelectorAll('[data-dropcap-reset]').forEach((button) => {
+          button.onclick = async () => {
+            await commit({ dropcapFont: '', dropcapSize: '', dropcapColor: '', dropcapWeight: '', dropcapItalic: '' });
+            refreshPanel();
+          };
+        });
+
         sheet.querySelectorAll('[data-tone-preset]').forEach((button) => {
           button.onclick = async () => {
             const toneInput = sheet.querySelector('[data-field="tone"]');
