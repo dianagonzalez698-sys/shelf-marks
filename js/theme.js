@@ -384,6 +384,18 @@ export const THEME_SCHEMA = [
       { var: '--c-bm6-ink', label: 'Six — pattern', type: 'color' },
     ],
   },
+  {
+    id: 'notebook-workspace',
+    label: 'Notebook workspace',
+    note: 'Adjust the writing desk proportions while retaining the existing typography, palette and paper artwork.',
+    tokens: [
+      { var: '--notebook-sidebar-width', label: 'Sidebar width', type: 'length', min: 180, max: 340, step: 5, unit: 'px' },
+      { var: '--notebook-editor-max-width', label: 'Writing desk width', type: 'length', min: 1100, max: 1900, step: 25, unit: 'px' },
+      { var: '--notebook-editor-height', label: 'Writing area height', type: 'length', min: 340, max: 700, step: 10, unit: 'px' },
+      { var: '--notebook-column-gap', label: 'Facing page gap', type: 'length', min: 0, max: 48, step: 2, unit: 'px' },
+      { var: '--notebook-toolbar-padding', label: 'Bottom bar padding', type: 'length', min: 8, max: 28, step: 1, unit: 'px' },
+    ],
+  },
 ];
 
 export const ALL_TOKENS = THEME_SCHEMA.flatMap((g) => g.tokens);
@@ -527,17 +539,6 @@ export const MODES = [
   ['light', 'Always light'],
   ['dark', 'Always dark'],
   ['system', 'Follow my device'],
-  {
-    id: 'notebook',
-    label: 'Notebook workspace',
-    note: 'Adjust the writing desk layout without changing its typography or paper character.',
-    tokens: [
-      { var: '--notebook-sidebar-width', label: 'Sidebar width', type: 'length', min: 180, max: 360, step: 5, unit: 'px' },
-      { var: '--notebook-sidebar-gap', label: 'Sidebar spacing', type: 'length', min: 8, max: 36, step: 2, unit: 'px' },
-      { var: '--notebook-filter-size', label: 'Sidebar text size', type: 'length', min: .75, max: 1.2, step: .01, unit: 'rem' },
-      { var: '--notebook-toolbar-padding', label: 'Writing bar padding', type: 'length', min: 8, max: 30, step: 1, unit: 'px' },
-    ],
-  },
 ];
 export const DEFAULT_MODE = 'system';
 
