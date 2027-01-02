@@ -8036,6 +8036,8 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
   min-width:0;
   min-height:0;
   height:100%;
+  overflow:hidden;
+  box-sizing:border-box;
   padding:18px clamp(18px,2.2vw,38px) 20px;
 }
 .lit-open-journal .lit-left-writing { grid-column:1; grid-row:2; }
@@ -8189,6 +8191,36 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
   position:relative;
   align-self:end;
   min-height:68px;
+}
+/* Keep each editable page self-contained: no horizontal text or ruling
+   crosses the centre fold, and long entries scroll within their own page. */
+.lit-open-journal .lit-left-writing,
+.lit-open-journal .lit-right-writing {
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+  border-right:0;
+}
+.lit-open-journal .lit-left-writing textarea,
+.lit-open-journal .lit-right-writing textarea {
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  overflow-x:hidden;
+  overflow-y:auto;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  resize:none;
+  background-clip:padding-box;
+}
+.lit-open-journal .lit-left-writing textarea {
+  border-right:0;
+}
+.lit-open-journal .lit-right-writing textarea {
+  border-left:0;
 }
 @media (max-width:900px) {
   .lit-writing-form form.lit-open-journal {
