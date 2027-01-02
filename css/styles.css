@@ -8724,3 +8724,47 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
     bottom:64px !important;
   }
 }
+
+
+/* Keep the title and date fully on the right-hand page. The two left
+   metadata columns and two right metadata columns now divide exactly at
+   the book gutter, with a deliberate inset on the right page. */
+.lit-open-journal .lit-writing-header {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr) minmax(0,.65fr) !important;
+  column-gap:0 !important;
+  padding-left:clamp(22px,2.4vw,40px) !important;
+  padding-right:clamp(22px,2.4vw,40px) !important;
+}
+.lit-open-journal .lit-writing-header > .lit-form-row {
+  grid-column:1 / 3 !important;
+  padding-right:clamp(12px,1.2vw,20px) !important;
+}
+.lit-open-journal .lit-writing-header > .lit-entry-title {
+  grid-column:3 !important;
+  padding-left:clamp(24px,2vw,34px) !important;
+  padding-right:12px !important;
+}
+.lit-open-journal .lit-writing-header > .lit-entry-date {
+  grid-column:4 !important;
+  padding-left:clamp(12px,1.2vw,20px) !important;
+  padding-right:0 !important;
+}
+.lit-open-journal .lit-entry-title input,
+.lit-open-journal .lit-entry-date input {
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+}
+@media (max-width:900px) {
+  .lit-open-journal .lit-writing-header {
+    column-gap:0 !important;
+    padding-left:20px !important;
+    padding-right:20px !important;
+  }
+  .lit-open-journal .lit-writing-header > .lit-form-row,
+  .lit-open-journal .lit-writing-header > .lit-entry-title,
+  .lit-open-journal .lit-writing-header > .lit-entry-date {
+    padding-left:0 !important;
+    padding-right:0 !important;
+  }
+}
