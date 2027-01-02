@@ -527,6 +527,17 @@ export const MODES = [
   ['light', 'Always light'],
   ['dark', 'Always dark'],
   ['system', 'Follow my device'],
+  {
+    id: 'notebook',
+    label: 'Notebook workspace',
+    note: 'Adjust the writing desk layout without changing its typography or paper character.',
+    tokens: [
+      { var: '--notebook-sidebar-width', label: 'Sidebar width', type: 'length', min: 180, max: 360, step: 5, unit: 'px' },
+      { var: '--notebook-sidebar-gap', label: 'Sidebar spacing', type: 'length', min: 8, max: 36, step: 2, unit: 'px' },
+      { var: '--notebook-filter-size', label: 'Sidebar text size', type: 'length', min: .75, max: 1.2, step: .01, unit: 'rem' },
+      { var: '--notebook-toolbar-padding', label: 'Writing bar padding', type: 'length', min: 8, max: 30, step: 1, unit: 'px' },
+    ],
+  },
 ];
 export const DEFAULT_MODE = 'system';
 
