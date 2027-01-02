@@ -794,6 +794,25 @@ function paintPanel() {
           <input id="canvas-text-color" type="color" value="${/^#[a-f0-9]{6}$/i.test(currentInk) ? currentInk : '#49312b'}">
         </label>
       </div>` : '<p class="canvas-panel-hint">For more styling options, open this section.</p>'}
+      ${sec.type === 'split' && target.key === 'body' ? `
+      <div class="canvas-text-style-controls canvas-dropcap-controls">
+        <h3>② Decorative first letter · drop capital</h3>
+        <p>Style the enlarged opening letter separately from the paragraph. These settings affect only the first letter, not the body text.</p>
+        <label>Letter font
+          <select id="canvas-dropcap-font"><option value="">Match heading font</option>
+          ${FONT_STACKS.map(f => `<option value="${esc(f.value)}" ${f.value === String(sec.dropcapFont || '') ? 'selected' : ''}>${esc(f.label)}</option>`).join('')}</select>
+        </label>
+        <label>Letter size <output id="canvas-dropcap-size-value">${Math.round(Number(sec.dropcapSize || 3.4) * 100)}%</output>
+          <input id="canvas-dropcap-size" type="range" min="180" max="600" step="10" value="${Math.round(Number(sec.dropcapSize || 3.4) * 100)}">
+        </label>
+        <label>Letter color <input id="canvas-dropcap-color" type="color" value="${/^#[a-f0-9]{6}$/i.test(sec.dropcapColor || '') ? sec.dropcapColor : '#a94c70'}"></label>
+        <label>Letter weight
+          <select id="canvas-dropcap-weight"><option value="">Match font</option>
+          ${[['400','Regular'],['500','Medium'],['600','Semibold'],['700','Bold'],['800','Extra bold']].map(([w,n]) => `<option value="${w}" ${String(sec.dropcapWeight || '')===w?'selected':''}>${n}</option>`).join('')}</select>
+        </label>
+        <label class="canvas-text-italic"><input id="canvas-dropcap-italic" type="checkbox" ${sec.dropcapItalic === 'italic' ? 'checked' : ''}> Italic</label>
+        <button type="button" class="canvas-text-style-reset" id="canvas-dropcap-reset">Reset drop capital styling</button>
+      </div>` : ''}
       <p class="canvas-panel-hint">Tip: click the text on the page to choose a different text box. Then use the whole-text controls here to change its font.</p><button type="button" class="canvas-text-done" data-canvas="text-save">Save text</button>`;
     inlineTextSelectionController.abort();
     inlineTextSelectionController = new AbortController();
@@ -1048,6 +1067,36 @@ function paintPanel() {
       panel.querySelector('#canvas-text-italic').onchange = e => updateStyle({ [role.italic]: e.target.checked ? 'italic' : 'normal' });
       panel.querySelector('#canvas-text-color').oninput = e => updateStyle({ [role.ink]: e.target.value });
 
+    }
+    if (sec.type === 'split' && target.key === 'body') {
+      const updateDropcap = (patch) => {
+        const current = layout.getSection(activePage, target.sectionId);
+        if (!current) return;
+        const next = { ...current, ...patch };
+        const block = [...document.querySelectorAll('#app [data-sec]')].find(el => el.dataset.sec === target.sectionId);
+        if (block) applySectionVars(block, next);
+        layout.updateSection(activePage, target.sectionId, patch).catch(() => toast('Could not save drop capital styling.', 'bad'));
+      };
+      panel.querySelector('#canvas-dropcap-font').onchange = e => updateDropcap({ dropcapFont:e.target.value });
+      panel.querySelector('#canvas-dropcap-size').oninput = e => {
+        const value = Number(e.target.value) / 100;
+        panel.querySelector('#canvas-dropcap-size-value').textContent = Math.round(value * 100) + '%';
+        const block = [...document.querySelectorAll('#app [data-sec]')].find(el => el.dataset.sec === target.sectionId);
+        if (block) block.style.setProperty('--fz-dropcap', String(value));
+      };
+      panel.querySelector('#canvas-dropcap-size').onchange = e => updateDropcap({ dropcapSize:String(Number(e.target.value) / 100) });
+      panel.querySelector('#canvas-dropcap-color').oninput = e => updateDropcap({ dropcapColor:e.target.value });
+      panel.querySelector('#canvas-dropcap-weight').onchange = e => updateDropcap({ dropcapWeight:e.target.value });
+      panel.querySelector('#canvas-dropcap-italic').onchange = e => updateDropcap({ dropcapItalic:e.target.checked ? 'italic' : 'normal' });
+      panel.querySelector('#canvas-dropcap-reset').onclick = () => {
+        updateDropcap({ dropcapFont:'', dropcapSize:'', dropcapColor:'', dropcapWeight:'', dropcapItalic:'' });
+        panel.querySelector('#canvas-dropcap-font').value = '';
+        panel.querySelector('#canvas-dropcap-size').value = '340';
+        panel.querySelector('#canvas-dropcap-size-value').textContent = '340%';
+        panel.querySelector('#canvas-dropcap-color').value = '#a94c70';
+        panel.querySelector('#canvas-dropcap-weight').value = '';
+        panel.querySelector('#canvas-dropcap-italic').checked = false;
+      };
     }
     // The page itself is the preview. Update the rendered words during typing
     // without re-rendering the inspector and stealing the caret.
