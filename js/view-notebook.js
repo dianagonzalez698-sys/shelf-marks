@@ -25,19 +25,56 @@ export function notebookView() {
       <header class="lit-page-heading"><p class="lit-overline">THE WRITING DESK / ${state.settings.year}</p>
         <h1>The Notebook</h1>
       </header>
-      <div class="lit-notebook-index"><span>THE ARCHIVE</span><span>${entries.length} ${entries.length === 1 ? 'ENTRY' : 'ENTRIES'}</span></div>
-      ${entries.length ? `<details class="lit-card-design"><summary>Customize card backgrounds</summary><p>Choose a paper color, or use an image from your artwork library. Each entry can have its own background.</p><div class="lit-card-design-list">${entries.map(e => `<label>${esc(e.title || 'Untitled entry')}<select data-card-paper="${attr(e.id)}">${CARD_PAPERS.map(([value,name]) => `<option value="${value}" ${e.cardPaper === value ? 'selected' : ''}>${name}</option>`).join('')}</select><select data-card-asset="${attr(e.id)}"><option value="">No background image</option>${assets.list().map(a => `<option value="${attr(a.id)}" ${e.cardBackgroundAssetId === a.id ? 'selected' : ''}>${esc(a.name || 'Untitled image')}</option>`).join('')}</select><span class="lit-card-upload">Or upload <input type="file" accept="image/*" data-card-upload="${attr(e.id)}"></span></label>`).join('')}</div></details>` : ''}
-      ${entries.length ? `<div class="lit-writing-grid">${entries.map((e,i) => `
-        <a class="lit-writing-card" data-card-id="${attr(e.id)}" data-card-paper-tone="${attr(e.cardPaper || 'default')}" style="${attr(cardPaperStyle(e))}" href="#/notebook/${encodeURIComponent(e.id)}">
-          <span class="lit-entry-number">${String(i+1).padStart(2,'0')} / ${esc(kindLabel(e.kind))}</span>
-          <h2>${esc(e.title || 'Untitled entry')}</h2>
-          <p>${esc(excerpt(e.body))}${e.body?.length > 190 ? '…' : ''}</p>
-          <span class="lit-entry-foot">${esc(bookName(e.bookId) || dateLabel(e.entryDate || e.updatedAt))}<span>Read & edit ↗</span></span>
-        </a>`).join('')}</div>` : `<div class="lit-empty-writing"><span class="lit-flourish">❧</span>
-        <h2>Begin anywhere.</h2><p>A sentence from a novel, a thought you don't want to lose, or a page of your own.</p>
-        <a href="#/notebook/new">Write your first entry ↗</a></div>`}
+      <div class="lit-notebook-workspace">
+        <aside class="lit-notebook-sidebar" aria-label="Notebook navigation">
+          <div class="lit-notebook-sidebar-heading"><span class="lit-overline">THE WRITING DESK</span><h2>My Notebook</h2></div>
+          <a class="lit-notebook-new-entry" href="#/notebook/new">＋ New entry</a>
+          <nav class="lit-notebook-filters" aria-label="Filter entries">
+            <button type="button" class="is-active" data-kind-filter="all"><span>All entries</span><span>${entries.length}</span></button>
+            ${notebook.KINDS.map(([key,label]) => `<button type="button" data-kind-filter="${attr(key)}"><span>${esc(label)}</span><span>${entries.filter(e=>e.kind===key).length}</span></button>`).join('')}
+          </nav>
+          <label class="lit-notebook-search"><span class="visually-hidden">Search notebook</span><input type="search" data-notebook-search placeholder="Search notebook…" autocomplete="off"></label>
+        </aside>
+        <section class="lit-notebook-archive" aria-label="Notebook entries">
+          <div class="lit-notebook-index"><span>THE ARCHIVE</span><span data-notebook-result-count>${entries.length} ${entries.length === 1 ? 'ENTRY' : 'ENTRIES'}</span></div>
+          ${entries.length ? `<details class="lit-card-design"><summary>Customize card backgrounds</summary><p>Choose a paper color, or use an image from your artwork library. Each entry can have its own background.</p><div class="lit-card-design-list">${entries.map(e => `<label>${esc(e.title || 'Untitled entry')}<select data-card-paper="${attr(e.id)}">${CARD_PAPERS.map(([value,name]) => `<option value="${value}" ${e.cardPaper === value ? 'selected' : ''}>${name}</option>`).join('')}</select><select data-card-asset="${attr(e.id)}"><option value="">No background image</option>${assets.list().map(a => `<option value="${attr(a.id)}" ${e.cardBackgroundAssetId === a.id ? 'selected' : ''}>${esc(a.name || 'Untitled image')}</option>`).join('')}</select><span class="lit-card-upload">Or upload <input type="file" accept="image/*" data-card-upload="${attr(e.id)}"></span></label>`).join('')}</div></details>` : ''}
+          ${entries.length ? `<div class="lit-writing-grid">${entries.map((e,i) => `
+            <a class="lit-writing-card" data-card-id="${attr(e.id)}" data-kind="${attr(e.kind)}" data-search-text="${attr([e.title,e.body,kindLabel(e.kind),bookName(e.bookId),e.entryDate].join(' ').toLowerCase())}" data-card-paper-tone="${attr(e.cardPaper || 'default')}" style="${attr(cardPaperStyle(e))}" href="#/notebook/${encodeURIComponent(e.id)}">
+              <span class="lit-entry-number">${String(i+1).padStart(2,'0')} / ${esc(kindLabel(e.kind))}</span>
+              <h2>${esc(e.title || 'Untitled entry')}</h2>
+              <p>${esc(excerpt(e.body))}${e.body?.length > 190 ? '…' : ''}</p>
+              <span class="lit-entry-foot">${esc(bookName(e.bookId) || dateLabel(e.entryDate || e.updatedAt))}<span>Read & edit ↗</span></span>
+            </a>`).join('')}</div><p class="lit-notebook-no-results" hidden>No entries match your search.</p>` : `<div class="lit-empty-writing"><span class="lit-flourish">❧</span>
+            <h2>Begin anywhere.</h2><p>A sentence from a novel, a thought you don't want to lose, or a page of your own.</p>
+            <a href="#/notebook/new">Write your first entry ↗</a></div>`}
+        </section>
+      </div>
     </div>${renderSections(layout.get('notebook'))}`,
     onMount(root) {
+      let activeKind = 'all';
+      const searchInput = root.querySelector('[data-notebook-search]');
+      const cards = [...root.querySelectorAll('[data-card-id]')];
+      const filterEntries = () => {
+        const query = String(searchInput?.value || '').trim().toLocaleLowerCase();
+        let shown = 0;
+        cards.forEach(card => {
+          const matchesKind = activeKind === 'all' || card.dataset.kind === activeKind;
+          const matchesText = !query || (card.dataset.searchText || '').includes(query);
+          const visible = matchesKind && matchesText;
+          card.hidden = !visible;
+          if (visible) shown++;
+        });
+        const count = root.querySelector('[data-notebook-result-count]');
+        if (count) count.textContent = `${shown} ${shown === 1 ? 'ENTRY' : 'ENTRIES'}`;
+        const empty = root.querySelector('.lit-notebook-no-results');
+        if (empty) empty.hidden = shown > 0;
+      };
+      root.querySelectorAll('[data-kind-filter]').forEach(button => button.addEventListener('click', () => {
+        activeKind = button.dataset.kindFilter;
+        root.querySelectorAll('[data-kind-filter]').forEach(item => item.classList.toggle('is-active', item === button));
+        filterEntries();
+      }));
+      searchInput?.addEventListener('input', filterEntries);
       const updateCard = async (id, patch) => {
         try {
           const entry = await notebook.save({id, ...patch});
@@ -97,7 +134,12 @@ export function notebookEntryView({id}) {
         <label class="lit-entry-date">DATE<input name="entryDate" type="date" value="${attr(item.entryDate || (item.createdAt ? new Date(item.createdAt).toISOString().slice(0,10) : new Date().toISOString().slice(0,10)))}"></label>
         <label class="lit-left-writing"><span class="visually-hidden">First page</span><textarea name="bodyLeft" rows="12" placeholder="Begin anywhere…">${esc(leftWriting)}</textarea></label>
         <label class="lit-right-writing"><span class="visually-hidden">Facing page</span><textarea name="bodyRight" rows="16" placeholder="Continue your thoughts…">${esc(rightWriting)}</textarea><span class="lit-running-word-count" id="lit-running-word-count" aria-live="polite">0 words</span></label>
-        <div class="lit-form-actions"><span id="lit-draft-status" role="status" aria-live="polite">Your draft autosaves on this device.</span><button class="lit-primary-action" type="submit">Save entry ↗</button></div>
+        <div class="lit-writing-bottom-bar">
+          <span class="lit-bottom-word-count" id="lit-running-word-count" aria-live="polite">0 words</span>
+          <span class="lit-bottom-save-status" id="lit-draft-status" role="status" aria-live="polite">Your draft autosaves on this device.</span>
+          <button type="button" class="lit-focus-toggle" data-focus-toggle aria-pressed="false">Focus writing</button>
+          <button class="lit-primary-action" type="submit">Save entry ↗</button>
+        </div>
       </form></div>`,
     onMount(root) {
       if (existing) mountBookDecor(root, existing, {getRecord:notebook.get, saveRecord:notebook.save});
@@ -209,6 +251,12 @@ export function notebookEntryView({id}) {
         tabButtons[index].title = `Open ${journalTabs[index].label}`;
         keepDraft();
       }));
+      const focusButton = root.querySelector('[data-focus-toggle]');
+      focusButton?.addEventListener('click', () => {
+        const enabled = root.classList.toggle('lit-writing-focus');
+        focusButton.setAttribute('aria-pressed',String(enabled));
+        focusButton.textContent = enabled ? 'Exit focus' : 'Focus writing';
+      });
       form.addEventListener('input', keepDraft);
       form.addEventListener('change', keepDraft);
       const bookPicker = root.querySelector('[name="bookId"]');
