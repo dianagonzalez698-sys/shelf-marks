@@ -894,8 +894,14 @@ export function openSectionEditor(pageId, sectionId, { mountIn = null } = {}) {
         .filter((field) => ['text', 'textarea', 'rich'].includes(field.type))
         .map((field) => field.key));
 
+      // Serialize section writes. Inputs can fire on every keystroke or
+      // pointer movement; overlapping IndexedDB writes could otherwise land
+      // out of order and restore stale text or styling.
+      let sectionWriteQueue = Promise.resolve();
       const commit = async (patch, { rebuild = false } = {}) => {
-        await layout.updateSection(pageId, sectionId, patch);
+        sectionWriteQueue = sectionWriteQueue.catch(() => {}).then(() =>
+          layout.updateSection(pageId, sectionId, patch));
+        await sectionWriteQueue;
         const fresh = layout.getSection(pageId, sectionId);
         const textChanged = Object.keys(patch).some((key) => liveTextKeys.has(key));
         // Apply section typography and colours to the visible canvas immediately.
