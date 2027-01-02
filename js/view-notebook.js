@@ -123,7 +123,9 @@ export function notebookEntryView({id}) {
   const leftWriting = item.bodyLeft ?? item.body ?? '';
   const rightWriting = item.bodyRight ?? '';
   const initialTabs = Array.from({length:6}, (_,i) => ({label:String(i+1).padStart(2,'0'), left:i === 0 ? leftWriting : '', right:i === 0 ? rightWriting : '', ...(item.journalTabs?.[i] || {})}));
-  const defaultDesign = {introTitle:'Little things',introEmphasis:'worth keeping.',introCaption:'An unhurried place for the words that linger.',introSize:100,writingSize:100,metaSize:100,showDetails:true,bottomAssetId:'default',bottomHeight:290,bottomOpacity:38};
+  // The writing page starts clean: optional frontispiece copy is never imposed.
+  // Existing saved wording is preserved through the merge below.
+  const defaultDesign = {introTitle:'',introEmphasis:'',introCaption:'',introSize:100,writingSize:100,metaSize:100,showDetails:true,bottomAssetId:'default',bottomHeight:290,bottomOpacity:38};
   const initialDesign = {...defaultDesign,...item.journalDesign};
   return {
     title: existing ? 'Edit writing' : 'New writing', tab:'notebook', fab:false, live:false,
@@ -131,9 +133,9 @@ export function notebookEntryView({id}) {
       <p class="lit-overline">THE WRITING DESK</p><h1>${existing ? 'Your page' : 'A blank page'}</h1>
       ${existing ? bookDecorMarkup(existing, 'toolbar') : '<p class="lit-new-paper-hint">Save your first entry, then add pictures and arrange them on the page.</p>'}
       <details class="lit-journal-appearance"><summary>Journal page design</summary><div class="lit-journal-appearance-grid">
-        <label>Intro heading<input data-journal-design="introTitle" type="text" value="${attr(initialDesign.introTitle)}"></label>
-        <label>Intro italic line<input data-journal-design="introEmphasis" type="text" value="${attr(initialDesign.introEmphasis)}"></label>
-        <label>Intro caption<input data-journal-design="introCaption" type="text" value="${attr(initialDesign.introCaption)}"></label>
+        <label>Intro heading <span class="lit-title-optional">OPTIONAL</span><input data-journal-design="introTitle" type="text" placeholder="Add your own heading…" value="${attr(initialDesign.introTitle)}"></label>
+        <label>Intro italic line <span class="lit-title-optional">OPTIONAL</span><input data-journal-design="introEmphasis" type="text" placeholder="An optional second line…" value="${attr(initialDesign.introEmphasis)}"></label>
+        <label>Intro caption <span class="lit-title-optional">OPTIONAL</span><input data-journal-design="introCaption" type="text" placeholder="Add a short note, or leave blank…" value="${attr(initialDesign.introCaption)}"></label>
         <label>Intro size <output data-design-value="introSize">${initialDesign.introSize}%</output><input data-journal-design="introSize" type="range" min="65" max="120" step="5" value="${initialDesign.introSize}"></label>
         <label>Writing size <output data-design-value="writingSize">${initialDesign.writingSize}%</output><input data-journal-design="writingSize" type="range" min="75" max="140" step="5" value="${initialDesign.writingSize}"></label>
         <label>Details size <output data-design-value="metaSize">${initialDesign.metaSize}%</output><input data-journal-design="metaSize" type="range" min="70" max="120" step="5" value="${initialDesign.metaSize}"></label>
@@ -146,7 +148,7 @@ export function notebookEntryView({id}) {
       <div class="lit-journal-tab-bar"><button type="button" class="lit-rename-tabs-toggle" aria-expanded="false" aria-controls="lit-tab-label-editor">Rename tabs</button><div class="lit-journal-tabs" role="tablist" aria-label="Journal page spreads">${initialTabs.map((page,i) => `<button type="button" role="tab" class="${i === 0 ? 'is-active' : ''}" aria-selected="${i === 0}" data-journal-tab="${i}" title="Open ${attr(page.label)}">${esc(page.label)}</button>`).join('')}</div></div>
       <div id="lit-tab-label-editor" class="lit-tab-label-editor" hidden>${initialTabs.map((page,i) => `<label>Tab ${i+1}<input type="text" maxlength="16" data-tab-label="${i}" value="${attr(page.label)}" aria-label="Rename tab ${i+1}"></label>`).join('')}</div>
       <form id="lit-entry-form" class="lit-open-journal">
-        <div class="lit-journal-frontispiece"><span class="lit-journal-kicker">A COMMONPLACE BOOK</span><h2><span data-intro-title>${esc(initialDesign.introTitle)}</span><br><em data-intro-emphasis>${esc(initialDesign.introEmphasis)}</em></h2><p data-intro-caption>${esc(initialDesign.introCaption)}</p></div>
+        <div class="lit-journal-frontispiece" data-journal-frontispiece hidden><h2><span data-intro-title>${esc(initialDesign.introTitle)}</span><br><em data-intro-emphasis>${esc(initialDesign.introEmphasis)}</em></h2><p data-intro-caption>${esc(initialDesign.introCaption)}</p></div>
         <div class="lit-form-row"><label>ENTRY TYPE<select name="kind">${notebook.KINDS.map(([key,name]) => `<option value="${key}" ${item.kind === key ? 'selected' : ''}>${name}</option>`).join('')}</select></label>
         <label>BOOK (OPTIONAL)<select name="bookId"><option value="">Not tied to a book</option>${state.books.map(b => `<option value="${attr(b.id)}" ${item.bookId === b.id ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select></label></div>
         <p class="hint" id="linked-journal-hint">${item.bookId ? `Writing about this book? <a href="#/book/${encodeURIComponent(item.bookId)}">Open its reading journal ↗</a>` : 'Writing a book review or tracking a reading challenge? You can do that in the book’s reading journal.'}</p>
@@ -217,6 +219,13 @@ export function notebookEntryView({id}) {
         root.querySelector('[data-intro-title]').textContent = journalDesign.introTitle || '';
         root.querySelector('[data-intro-emphasis]').textContent = journalDesign.introEmphasis || '';
         root.querySelector('[data-intro-caption]').textContent = journalDesign.introCaption || '';
+        const frontispiece = root.querySelector('[data-journal-frontispiece]');
+        const hasIntro = [journalDesign.introTitle,journalDesign.introEmphasis,journalDesign.introCaption]
+          .some(value => String(value || '').trim());
+        if (frontispiece) {
+          frontispiece.hidden = !hasIntro;
+          frontispiece.classList.toggle('is-empty',!hasIntro);
+        }
         root.querySelectorAll('[data-journal-design]').forEach(input => {
           const key = input.dataset.journalDesign;
           if (input.type === 'checkbox') input.checked = !!journalDesign[key];
