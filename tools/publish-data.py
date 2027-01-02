@@ -362,6 +362,8 @@ def main():
     ap.add_argument("backup")
     ap.add_argument("--repo", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--allow-count-reduction", action="store_true",
+                    help="allow public collection counts to decrease versus the currently published snapshot")
     args = ap.parse_args()
 
     with open(args.backup, "r", encoding="utf-8") as fh:
@@ -374,6 +376,28 @@ def main():
     backup = public_snapshot(source)
     verify_public_snapshot(source, backup)
     print("Privacy check passed: private writing and private-only artwork excluded.")
+
+    # Protect the live copy from an accidentally incomplete export. Intentional
+    # deletions remain possible, but require an explicit command-line opt-in.
+    current_path = os.path.join(args.repo, OUT_DATA)
+    if os.path.isfile(current_path) and not args.allow_count_reduction:
+        try:
+            with open(current_path, "r", encoding="utf-8") as fh:
+                current = json.load(fh)
+        except Exception as err:
+            sys.exit(f"ERROR: cannot verify the currently published snapshot: {err}")
+        tracked = ("books", "challenges", "unlocks", "words", "layouts", "canvas")
+        reductions = {
+            key: (len(current.get(key, [])), len(backup.get(key, [])))
+            for key in tracked
+            if isinstance(current.get(key, []), list)
+            and isinstance(backup.get(key, []), list)
+            and len(backup.get(key, [])) < len(current.get(key, []))
+        }
+        if reductions:
+            details = ", ".join(f"{key}: {old} -> {new}" for key, (old, new) in reductions.items())
+            sys.exit("ERROR: public record counts would decrease (" + details +
+                     "). Verify the export; if intentional, rerun with --allow-count-reduction.")
 
     # Generate into a temporary directory OUTSIDE the repository. Do not
     # replace the old files until all privacy and conversion checks pass.
