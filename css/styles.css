@@ -8516,3 +8516,31 @@ html body.canvas-editing :is(#canvas-panel,.canvas-panel) .canvas-inline-text {
     order:4;
   }
 }
+
+
+/* Notebook archive cards: the grid items are wrappers, not the anchor inside. */
+.literary-notebook .lit-writing-grid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+}
+.literary-notebook .lit-writing-card-wrap {
+  grid-column: span 6;
+  min-width: 0;
+}
+.literary-notebook .lit-writing-card-wrap:nth-child(4n+1) { grid-column: span 7; }
+.literary-notebook .lit-writing-card-wrap:nth-child(4n+2) { grid-column: span 5; margin-top: 42px; }
+.literary-notebook .lit-writing-card-wrap:nth-child(4n+3) { grid-column: span 5; margin-top: 22px; }
+.literary-notebook .lit-writing-card-wrap:nth-child(4n+4) { grid-column: span 7; }
+.literary-notebook .lit-writing-card-wrap > .lit-writing-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+@media (max-width: 760px) {
+  .literary-notebook .lit-writing-grid { grid-template-columns: minmax(0, 1fr); }
+  .literary-notebook .lit-writing-card-wrap,
+  .literary-notebook .lit-writing-card-wrap:nth-child(n) {
+    grid-column: 1;
+    margin-top: 0;
+  }
+}
