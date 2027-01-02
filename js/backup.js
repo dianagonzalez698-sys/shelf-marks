@@ -149,6 +149,12 @@ export function parseBackup(text) {
 }
 
 export async function importBackup(text) {
+  // Never merge into a partial in-memory snapshot. A failed IndexedDB read
+  // can otherwise make an import treat existing records as absent and write
+  // an incomplete view back over the user's real collection.
+  if (!state.ready || state.storageError) {
+    throw new Error('Local storage has not loaded cleanly. Reload the Studio and resolve the storage warning before importing a backup.');
+  }
   const data = parseBackup(text);
 
   const assetRows = mergeCollection(data.assets, assets.snapshot(), 'assets');
