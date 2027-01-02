@@ -15,6 +15,10 @@
    ======================================================================== */
 
 :root {
+  --notebook-editor-max-width: 1660px;
+  --notebook-editor-height: 520px;
+  --notebook-column-gap: 24px;
+
   --notebook-sidebar-width: 250px;
   --notebook-sidebar-gap: 20px;
   --notebook-filter-size: .92rem;
