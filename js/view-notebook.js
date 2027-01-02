@@ -129,40 +129,56 @@ export function notebookEntryView({id}) {
   const initialDesign = {...defaultDesign,...item.journalDesign};
   return {
     title: existing ? 'Edit writing' : 'New writing', tab:'notebook', fab:false, live:false,
-    html:`<div class="lit-writing-form${existing ? ' is-decoratable' : ''}">${existing ? bookDecorMarkup(existing) : ''}<a class="lit-back" href="#/notebook">← The Notebook</a>
-      <p class="lit-overline">THE WRITING DESK</p><h1>${existing ? 'Your page' : 'A blank page'}</h1>
-      ${existing ? bookDecorMarkup(existing, 'toolbar') : '<p class="lit-new-paper-hint">Save your first entry, then add pictures and arrange them on the page.</p>'}
-      <details class="lit-journal-appearance"><summary>Journal page design</summary><div class="lit-journal-appearance-grid">
-        <label>Intro heading <span class="lit-title-optional">OPTIONAL</span><input data-journal-design="introTitle" type="text" placeholder="Add your own heading…" value="${attr(initialDesign.introTitle)}"></label>
-        <label>Intro italic line <span class="lit-title-optional">OPTIONAL</span><input data-journal-design="introEmphasis" type="text" placeholder="An optional second line…" value="${attr(initialDesign.introEmphasis)}"></label>
-        <label>Intro caption <span class="lit-title-optional">OPTIONAL</span><input data-journal-design="introCaption" type="text" placeholder="Add a short note, or leave blank…" value="${attr(initialDesign.introCaption)}"></label>
-        <label>Intro size <output data-design-value="introSize">${initialDesign.introSize}%</output><input data-journal-design="introSize" type="range" min="65" max="120" step="5" value="${initialDesign.introSize}"></label>
-        <label>Writing size <output data-design-value="writingSize">${initialDesign.writingSize}%</output><input data-journal-design="writingSize" type="range" min="75" max="140" step="5" value="${initialDesign.writingSize}"></label>
-        <label>Details size <output data-design-value="metaSize">${initialDesign.metaSize}%</output><input data-journal-design="metaSize" type="range" min="70" max="120" step="5" value="${initialDesign.metaSize}"></label>
-        <label class="lit-journal-check"><input data-journal-design="showDetails" type="checkbox" ${initialDesign.showDetails ? 'checked' : ''}> Show entry type and book details</label>
-        <label>Bottom artwork<select data-journal-design="bottomAssetId"><option value="default" ${initialDesign.bottomAssetId === 'default' ? 'selected' : ''}>Watercolor garden</option><option value="none" ${initialDesign.bottomAssetId === 'none' ? 'selected' : ''}>None</option>${assets.list().map(a => `<option value="${attr(a.id)}" ${initialDesign.bottomAssetId === a.id ? 'selected' : ''}>${esc(a.name || 'Untitled image')}</option>`).join('')}</select></label>
-        <label>Upload bottom artwork<input type="file" accept="image/*" data-journal-art-upload></label>
-        <label>Artwork height <output data-design-value="bottomHeight">${initialDesign.bottomHeight}px</output><input data-journal-design="bottomHeight" type="range" min="100" max="520" step="10" value="${initialDesign.bottomHeight}"></label>
-        <label>Artwork opacity <output data-design-value="bottomOpacity">${initialDesign.bottomOpacity}%</output><input data-journal-design="bottomOpacity" type="range" min="0" max="100" step="5" value="${initialDesign.bottomOpacity}"></label>
-      </div><p>Changes preview immediately. Save the entry to keep them.</p></details>
-      <div class="lit-journal-tab-bar"><button type="button" class="lit-rename-tabs-toggle" aria-expanded="false" aria-controls="lit-tab-label-editor">Rename tabs</button><div class="lit-journal-tabs" role="tablist" aria-label="Journal page spreads">${initialTabs.map((page,i) => `<button type="button" role="tab" class="${i === 0 ? 'is-active' : ''}" aria-selected="${i === 0}" data-journal-tab="${i}" title="Open ${attr(page.label)}">${esc(page.label)}</button>`).join('')}</div></div>
+    html:`<div class="lit-writing-form${existing ? ' is-decoratable' : ''}">
+      <div class="lit-writing-topline">
+        <a class="lit-back" href="#/notebook">← The Notebook</a>
+        <div class="lit-writing-heading"><span class="lit-overline">THE WRITING DESK</span><h1>${existing ? 'Your page' : 'A blank page'}</h1></div>
+        <details class="lit-journal-appearance">
+          <summary>Page design</summary>
+          <div class="lit-journal-appearance-grid">
+            <label>Intro heading <span class="lit-title-optional">OPTIONAL</span><input data-journal-design="introTitle" type="text" placeholder="Add your own heading…" value="${attr(initialDesign.introTitle)}"></label>
+            <label>Intro italic line <span class="lit-title-optional">OPTIONAL</span><input data-journal-design="introEmphasis" type="text" placeholder="An optional second line…" value="${attr(initialDesign.introEmphasis)}"></label>
+            <label>Intro caption <span class="lit-title-optional">OPTIONAL</span><input data-journal-design="introCaption" type="text" placeholder="Add a short note, or leave blank…" value="${attr(initialDesign.introCaption)}"></label>
+            <label>Intro size <output data-design-value="introSize">${initialDesign.introSize}%</output><input data-journal-design="introSize" type="range" min="65" max="120" step="5" value="${initialDesign.introSize}"></label>
+            <label>Writing size <output data-design-value="writingSize">${initialDesign.writingSize}%</output><input data-journal-design="writingSize" type="range" min="75" max="140" step="5" value="${initialDesign.writingSize}"></label>
+            <label>Details size <output data-design-value="metaSize">${initialDesign.metaSize}%</output><input data-journal-design="metaSize" type="range" min="70" max="120" step="5" value="${initialDesign.metaSize}"></label>
+            <label class="lit-journal-check"><input data-journal-design="showDetails" type="checkbox" ${initialDesign.showDetails ? 'checked' : ''}> Show entry type and book details</label>
+            <label>Bottom artwork<select data-journal-design="bottomAssetId"><option value="default" ${initialDesign.bottomAssetId === 'default' ? 'selected' : ''}>Watercolor garden</option><option value="none" ${initialDesign.bottomAssetId === 'none' ? 'selected' : ''}>None</option>${assets.list().map(a => `<option value="${attr(a.id)}" ${initialDesign.bottomAssetId === a.id ? 'selected' : ''}>${esc(a.name || 'Untitled image')}</option>`).join('')}</select></label>
+            <label>Upload bottom artwork<input type="file" accept="image/*" data-journal-art-upload></label>
+            <label>Artwork height <output data-design-value="bottomHeight">${initialDesign.bottomHeight}px</output><input data-journal-design="bottomHeight" type="range" min="100" max="520" step="10" value="${initialDesign.bottomHeight}"></label>
+            <label>Artwork opacity <output data-design-value="bottomOpacity">${initialDesign.bottomOpacity}%</output><input data-journal-design="bottomOpacity" type="range" min="0" max="100" step="5" value="${initialDesign.bottomOpacity}"></label>
+          </div>
+          <p>Changes preview immediately. Save the entry to keep them.</p>
+        </details>
+      </div>
+      ${existing ? bookDecorMarkup(existing) : ''}
+      <div class="lit-journal-tab-bar">
+        <div class="lit-journal-tabs" role="tablist" aria-label="Journal page spreads">${initialTabs.map((page,i) => `<button type="button" role="tab" class="${i === 0 ? 'is-active' : ''}" aria-selected="${i === 0}" data-journal-tab="${i}" title="Open ${attr(page.label)}">${esc(page.label)}</button>`).join('')}</div>
+        <button type="button" class="lit-rename-tabs-toggle" aria-expanded="false" aria-controls="lit-tab-label-editor">Rename tabs</button>
+      </div>
       <div id="lit-tab-label-editor" class="lit-tab-label-editor" hidden>${initialTabs.map((page,i) => `<label>Tab ${i+1}<input type="text" maxlength="16" data-tab-label="${i}" value="${attr(page.label)}" aria-label="Rename tab ${i+1}"></label>`).join('')}</div>
       <form id="lit-entry-form" class="lit-open-journal">
+        <div class="lit-writing-header">
+          <div class="lit-form-row">
+            <label>ENTRY TYPE<select name="kind">${notebook.KINDS.map(([key,name]) => `<option value="${key}" ${item.kind === key ? 'selected' : ''}>${name}</option>`).join('')}</select></label>
+            <label>BOOK (OPTIONAL)<select name="bookId"><option value="">Not tied to a book</option>${state.books.map(b => `<option value="${attr(b.id)}" ${item.bookId === b.id ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select></label>
+          </div>
+          <label class="lit-entry-title">TITLE <span class="lit-title-optional">OPTIONAL</span><input name="title" maxlength="180" placeholder="Give this piece a title…" value="${attr(item.title)}"></label>
+          <label class="lit-entry-date">DATE<input name="entryDate" type="date" value="${attr(item.entryDate || (item.createdAt ? new Date(item.createdAt).toISOString().slice(0,10) : new Date().toISOString().slice(0,10)))}"></label>
+          <p class="hint" id="linked-journal-hint" ${item.bookId ? '' : 'hidden'}>${item.bookId ? `Writing about this book? <a href="#/book/${encodeURIComponent(item.bookId)}">Open its reading journal ↗</a>` : ''}</p>
+        </div>
         <div class="lit-journal-frontispiece" data-journal-frontispiece hidden><h2><span data-intro-title>${esc(initialDesign.introTitle)}</span><br><em data-intro-emphasis>${esc(initialDesign.introEmphasis)}</em></h2><p data-intro-caption>${esc(initialDesign.introCaption)}</p></div>
-        <div class="lit-form-row"><label>ENTRY TYPE<select name="kind">${notebook.KINDS.map(([key,name]) => `<option value="${key}" ${item.kind === key ? 'selected' : ''}>${name}</option>`).join('')}</select></label>
-        <label>BOOK (OPTIONAL)<select name="bookId"><option value="">Not tied to a book</option>${state.books.map(b => `<option value="${attr(b.id)}" ${item.bookId === b.id ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select></label></div>
-        <p class="hint" id="linked-journal-hint">${item.bookId ? `Writing about this book? <a href="#/book/${encodeURIComponent(item.bookId)}">Open its reading journal ↗</a>` : 'Writing a book review or tracking a reading challenge? You can do that in the book’s reading journal.'}</p>
-        <label class="lit-entry-title">TITLE <span class="lit-title-optional">OPTIONAL</span><input name="title" maxlength="180" placeholder="Give this piece a title…" value="${attr(item.title)}"></label>
-        <label class="lit-entry-date">DATE<input name="entryDate" type="date" value="${attr(item.entryDate || (item.createdAt ? new Date(item.createdAt).toISOString().slice(0,10) : new Date().toISOString().slice(0,10)))}"></label>
-        <label class="lit-left-writing"><span class="visually-hidden">First page</span><textarea name="bodyLeft" rows="12" placeholder="Begin anywhere…">${esc(leftWriting)}</textarea></label>
-        <label class="lit-right-writing"><span class="visually-hidden">Facing page</span><textarea name="bodyRight" rows="16" placeholder="Continue your thoughts…">${esc(rightWriting)}</textarea></label>
+        <label class="lit-left-writing"><span class="visually-hidden">First page</span><textarea name="bodyLeft" rows="18" placeholder="Begin anywhere…">${esc(leftWriting)}</textarea></label>
+        <label class="lit-right-writing"><span class="visually-hidden">Facing page</span><textarea name="bodyRight" rows="18" placeholder="Continue your thoughts…">${esc(rightWriting)}</textarea></label>
         <div class="lit-writing-bottom-bar">
           <span class="lit-bottom-word-count" id="lit-running-word-count" aria-live="polite">0 words</span>
-          <span class="lit-bottom-save-status" id="lit-draft-status" role="status" aria-live="polite">Your draft autosaves on this device.</span>
+          <span class="lit-bottom-save-status" id="lit-draft-status" role="status" aria-live="polite">Drafts save on this device.</span>
           <button type="button" class="lit-focus-toggle" data-focus-toggle aria-pressed="false">Focus writing</button>
           <button class="lit-primary-action" type="submit">Save entry ↗</button>
         </div>
-      </form></div>`,
+      </form>
+    </div>`,
+
     onMount(root) {
       if (existing) mountBookDecor(root, existing, {getRecord:notebook.get, saveRecord:notebook.save});
       const form = root.querySelector('#lit-entry-form');
@@ -292,10 +308,8 @@ export function notebookEntryView({id}) {
       const linkedHint = root.querySelector('#linked-journal-hint');
       const updateBookHint = () => {
         linkedHint.replaceChildren();
-        if (!bookPicker.value) {
-          linkedHint.textContent = 'Writing a book review or tracking a reading challenge? You can do that in the book’s reading journal.';
-          return;
-        }
+        if (!bookPicker.value) { linkedHint.hidden = true; return; }
+        linkedHint.hidden = false;
         linkedHint.append('Writing about this book? ');
         const link = document.createElement('a');
         link.href = `#/book/${encodeURIComponent(bookPicker.value)}`;
