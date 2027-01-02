@@ -8,7 +8,7 @@ import { renderSections } from './sections.js';
 
 const excerpt = (value, limit = 190) => String(value || '').replace(/\s+/g, ' ').slice(0, limit);
 const kindLabel = (kind) => notebook.KINDS.find(x => x[0] === kind)?.[1] || 'Journal entry';
-const dateLabel = (s) => s ? new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(String(s)) ? `${s}T12:00:00` : s).toLocaleDateString(undefined, {month:'long', day:'numeric', year:'numeric'}) : '';
+const dateLabel = (s) => s ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(s)) ? `${s}T12:00:00` : s).toLocaleDateString(undefined, {month:'long', day:'numeric', year:'numeric'}) : '';
 const bookName = (id) => state.books.find(b => b.id === id)?.title || '';
 const CARD_PAPERS = [['default','Original paper'],['ivory','Soft ivory'],['rose','Blush parchment'],['sage','Muted sage'],['blue','Pale blue'],['plain','No texture']];
 const cardPaperStyle = (entry) => {
